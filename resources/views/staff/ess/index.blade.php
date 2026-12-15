@@ -19,12 +19,12 @@
         <div class="row g-3 mb-4">
             <div class="col-sm-6 col-xl-3">
                 <a href="{{ route('staff.leaves.index') }}" class="text-decoration-none d-block h-100">
-                    <div class="st-stat-card">
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <span class="st-stat-icon bg-warning-subtle text-warning"><i class="fi fi-rr-calendar-minus"></i></span>
-                            <i class="fi fi-rr-arrow-up-right text-muted small"></i>
-                        </div>
-                        <div>
+                    <div class="card st-stat-card h-100 mb-0">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="st-stat-icon bg-warning-subtle text-warning"><i class="fi fi-rr-calendar-minus"></i></span>
+                                <i class="fi fi-rr-arrow-up-right text-muted small"></i>
+                            </div>
                             <div class="fs-3 fw-bold tabular-nums" style="color: var(--st-text);">{{ $pendingLeaves }}</div>
                             <div class="text-muted small">Pending Leave Requests</div>
                         </div>
@@ -33,12 +33,12 @@
             </div>
             <div class="col-sm-6 col-xl-3">
                 <a href="{{ route('staff.attendance.index') }}" class="text-decoration-none d-block h-100">
-                    <div class="st-stat-card">
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <span class="st-stat-icon bg-success-subtle text-success"><i class="fi fi-rr-calendar-clock"></i></span>
-                            <i class="fi fi-rr-arrow-up-right text-muted small"></i>
-                        </div>
-                        <div>
+                    <div class="card st-stat-card h-100 mb-0">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="st-stat-icon bg-success-subtle text-success"><i class="fi fi-rr-calendar-clock"></i></span>
+                                <i class="fi fi-rr-arrow-up-right text-muted small"></i>
+                            </div>
                             @if($todayAttendance)
                                 <div class="fs-5 fw-bold tabular-nums" style="color: var(--st-text);">
                                     {{ $todayAttendance->check_in ? 'In: '.\Carbon\Carbon::parse($todayAttendance->check_in)->format('H:i') : 'Not checked in' }}
@@ -56,12 +56,12 @@
             </div>
             <div class="col-sm-6 col-xl-3">
                 <a href="{{ route('staff.tasks.index') }}" class="text-decoration-none d-block h-100">
-                    <div class="st-stat-card">
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <span class="st-stat-icon bg-info-subtle text-info"><i class="fi fi-rr-list-check"></i></span>
-                            <i class="fi fi-rr-arrow-up-right text-muted small"></i>
-                        </div>
-                        <div>
+                    <div class="card st-stat-card h-100 mb-0">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="st-stat-icon bg-info-subtle text-info"><i class="fi fi-rr-list-check"></i></span>
+                                <i class="fi fi-rr-arrow-up-right text-muted small"></i>
+                            </div>
                             <div class="fs-3 fw-bold tabular-nums" style="color: var(--st-text);">{{ $currentTasksCount }}</div>
                             <div class="text-muted small">Active Tasks</div>
                         </div>
@@ -70,12 +70,12 @@
             </div>
             <div class="col-sm-6 col-xl-3">
                 <a href="{{ route('staff.payslips.index') }}" class="text-decoration-none d-block h-100">
-                    <div class="st-stat-card">
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <span class="st-stat-icon bg-primary-subtle text-primary"><i class="fi fi-rr-money"></i></span>
-                            <i class="fi fi-rr-arrow-up-right text-muted small"></i>
-                        </div>
-                        <div>
+                    <div class="card st-stat-card h-100 mb-0">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="st-stat-icon bg-primary-subtle text-primary"><i class="fi fi-rr-money"></i></span>
+                                <i class="fi fi-rr-arrow-up-right text-muted small"></i>
+                            </div>
                             @if($upcomingPayslip)
                                 <div class="fs-5 fw-bold" style="color: var(--st-text);">{{ $upcomingPayslip->period_start->format('M Y') }}</div>
                                 <div class="small text-muted">Latest Payslip Ready</div>

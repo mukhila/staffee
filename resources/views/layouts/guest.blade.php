@@ -17,6 +17,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
 
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
+
   <link rel="stylesheet" href="{{ asset('assets/libs/flaticon/css/all/all.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/libs/lucide/lucide.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/libs/fontawesome/css/all.min.css') }}">
@@ -24,8 +26,7 @@
   <link rel="stylesheet" href="{{ asset('assets/libs/node-waves/waves.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/libs/bootstrap-select/css/bootstrap-select.min.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
-
-  @vite(['resources/css/app.css', 'resources/js/app.js'])
+  <link rel="stylesheet" href="{{ asset('assets/css/staffee-ui.css') }}?v={{ @filemtime(public_path('assets/css/staffee-ui.css')) }}">
 </head>
 
 <body>

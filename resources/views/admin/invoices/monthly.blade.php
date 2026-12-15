@@ -36,40 +36,40 @@
         {{-- Month Selector & Summary --}}
         <div class="row g-3 mb-3">
             <div class="col-md-3">
-                <div class="st-stat-card">
+                <div class="card st-stat-card h-100 mb-0"><div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="st-stat-icon bg-primary-subtle text-primary"><i class="fi fi-rr-briefcase"></i></span>
                     </div>
                     <div class="fs-3 fw-bold tabular-nums" style="color: var(--st-text);">{{ $projects->count() }}</div>
                     <div class="text-muted small">Monthly / DM Projects</div>
-                </div>
+                </div></div>
             </div>
             <div class="col-md-3">
-                <div class="st-stat-card">
+                <div class="card st-stat-card h-100 mb-0"><div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="st-stat-icon bg-success-subtle text-success"><i class="fi fi-rr-check-circle"></i></span>
                     </div>
                     <div class="fs-3 fw-bold tabular-nums text-success">{{ $generatedCount }}</div>
                     <div class="text-muted small">Invoiced for {{ $monthLabel }}</div>
-                </div>
+                </div></div>
             </div>
             <div class="col-md-3">
-                <div class="st-stat-card">
+                <div class="card st-stat-card h-100 mb-0"><div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="st-stat-icon bg-warning-subtle text-warning"><i class="fi fi-rr-hourglass"></i></span>
                     </div>
                     <div class="fs-3 fw-bold tabular-nums text-warning">{{ $pendingCount }}</div>
                     <div class="text-muted small">Pending Generation</div>
-                </div>
+                </div></div>
             </div>
             <div class="col-md-3">
-                <div class="st-stat-card">
+                <div class="card st-stat-card h-100 mb-0"><div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="st-stat-icon bg-info-subtle text-info"><i class="fi fi-rr-sack-dollar"></i></span>
                     </div>
                     <div class="fs-4 fw-bold tabular-nums" style="color: var(--st-text);">{{ number_format((float) $billedTotal, 2) }}</div>
                     <div class="text-muted small">Total Billed ({{ $monthLabel }})</div>
-                </div>
+                </div></div>
             </div>
         </div>
 

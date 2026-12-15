@@ -25,40 +25,40 @@
         {{-- KPI Summary --}}
         <div class="row g-3 mb-3">
             <div class="col-6 col-md-3">
-                <div class="st-stat-card">
+                <div class="card st-stat-card h-100 mb-0"><div class="card-body">
                     <div class="d-flex justify-content-between mb-2">
                         <span class="st-stat-icon bg-primary-subtle text-primary"><i class="fi fi-rr-globe"></i></span>
                     </div>
                     <div class="fs-3 fw-bold tabular-nums" style="color: var(--st-text);">{{ $stats['total'] }}</div>
                     <div class="text-muted small">Active Tracked Items</div>
-                </div>
+                </div></div>
             </div>
             <div class="col-6 col-md-3">
-                <div class="st-stat-card">
+                <div class="card st-stat-card h-100 mb-0"><div class="card-body">
                     <div class="d-flex justify-content-between mb-2">
                         <span class="st-stat-icon bg-warning-subtle text-warning"><i class="fi fi-rr-time-half-past"></i></span>
                     </div>
                     <div class="fs-3 fw-bold tabular-nums text-warning">{{ $stats['expiring_30'] }}</div>
                     <div class="text-muted small">Expiring in 30 Days</div>
-                </div>
+                </div></div>
             </div>
             <div class="col-6 col-md-3">
-                <div class="st-stat-card">
+                <div class="card st-stat-card h-100 mb-0"><div class="card-body">
                     <div class="d-flex justify-content-between mb-2">
                         <span class="st-stat-icon bg-danger-subtle text-danger"><i class="fi fi-rr-triangle-warning"></i></span>
                     </div>
                     <div class="fs-3 fw-bold tabular-nums text-danger">{{ $stats['expired'] }}</div>
                     <div class="text-muted small">Expired / Overdue</div>
-                </div>
+                </div></div>
             </div>
             <div class="col-6 col-md-3">
-                <div class="st-stat-card">
+                <div class="card st-stat-card h-100 mb-0"><div class="card-body">
                     <div class="d-flex justify-content-between mb-2">
                         <span class="st-stat-icon bg-info-subtle text-info"><i class="fi fi-rr-add-document"></i></span>
                     </div>
                     <div class="fs-3 fw-bold tabular-nums text-info">{{ $stats['pending_reg'] }}</div>
                     <div class="text-muted small">Pending Registrations</div>
-                </div>
+                </div></div>
             </div>
         </div>
 

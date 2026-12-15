@@ -1,12 +1,8 @@
 /**
- * Staffee Precision Workspace — Interactive Shell Behaviors
- * - Collapsible sidebar accordion with persisted group state
- * - Sidebar live quick-filter
- * - Mobile sidebar drawer + backdrop
- * - Global Command Search (Ctrl+K / Cmd+K) powered by user-accessible routes
+ * Staffee Workspace — Navigation & Command Palette Script
  */
 (function () {
-    const STORAGE_KEY = 'staffee_sidebar_open_groups_v1';
+    const STORAGE_KEY = 'staffee_sidebar_open_groups_v2';
     const SIDEBAR_MODE_KEY = 'staffee_sidebar_mode_v1';
 
     function getSavedGroups() {
@@ -22,18 +18,18 @@
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
         } catch {
-            // ignore storage errors
+            // ignore
         }
     }
 
-    function initSidebarGroups() {
-        const groups = Array.from(document.querySelectorAll('.st-nav-group'));
-        if (!groups.length) return;
+    function initSidebarNavigation() {
+        const menubar = document.getElementById('appMenubar');
+        if (!menubar) return;
 
         const currentUrl = window.location.href.split('#')[0].split('?')[0];
         let activeLink = null;
 
-        document.querySelectorAll('.st-nav-link, .st-nav-top-link').forEach((link) => {
+        menubar.querySelectorAll('.st-nav-link, .st-nav-top-link').forEach((link) => {
             const href = (link.getAttribute('href') || '').split('#')[0].split('?')[0];
             if (href && (currentUrl === href || (href !== '/' && currentUrl.startsWith(href + '/')))) {
                 if (!activeLink || href.length > (activeLink.getAttribute('href') || '').length) {
@@ -50,128 +46,70 @@
             }
         }
 
+        const groups = Array.from(menubar.querySelectorAll('.st-nav-group'));
         const saved = getSavedGroups();
 
         groups.forEach((group) => {
             const btn = group.querySelector('.st-nav-group-btn');
-            const sublist = group.querySelector('.st-nav-sublist');
+            const collapseEl = group.querySelector('.collapse');
             const id = group.dataset.groupId;
-            if (!btn || !sublist) return;
+            if (!btn || !collapseEl) return;
 
             const shouldOpen = group.classList.contains('has-active') ||
                 (Array.isArray(saved) ? saved.includes(id) : group.dataset.defaultOpen === 'true');
 
-            setGroupState(btn, sublist, shouldOpen, false);
+            if (shouldOpen) {
+                collapseEl.classList.add('show');
+                btn.setAttribute('aria-expanded', 'true');
+            } else {
+                collapseEl.classList.remove('show');
+                btn.setAttribute('aria-expanded', 'false');
+            }
 
-            btn.addEventListener('click', () => {
-                const isOpen = btn.getAttribute('aria-expanded') === 'true';
-                setGroupState(btn, sublist, !isOpen, true);
-            });
+            collapseEl.addEventListener('shown.bs.collapse', persistOpenGroups);
+            collapseEl.addEventListener('hidden.bs.collapse', persistOpenGroups);
         });
 
-        function setGroupState(btn, sublist, open, persist) {
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            sublist.style.display = open ? 'block' : 'none';
-            if (persist) {
-                const openIds = groups
-                    .filter((g) => g.querySelector('.st-nav-group-btn')?.getAttribute('aria-expanded') === 'true')
-                    .map((g) => g.dataset.groupId)
-                    .filter(Boolean);
-                saveGroups(openIds);
-            }
+        function persistOpenGroups() {
+            const openIds = groups
+                .filter((g) => g.querySelector('.collapse')?.classList.contains('show'))
+                .map((g) => g.dataset.groupId)
+                .filter(Boolean);
+            saveGroups(openIds);
         }
-    }
 
-    function initSidebarFilter() {
-        const input = document.getElementById('stSidebarFilter');
-        if (!input) return;
-
-        const groups = Array.from(document.querySelectorAll('.st-nav-group'));
-        const topLinks = Array.from(document.querySelectorAll('.st-nav-top-link'));
-        const sections = Array.from(document.querySelectorAll('.st-nav-section-label'));
-
-        input.addEventListener('input', () => {
-            const q = input.value.trim().toLowerCase();
-
-            if (!q) {
-                groups.forEach((g) => {
-                    g.style.display = '';
-                    g.querySelectorAll('.st-nav-sublist li').forEach((li) => (li.style.display = ''));
-                    const btn = g.querySelector('.st-nav-group-btn');
-                    const sublist = g.querySelector('.st-nav-sublist');
-                    if (btn && sublist) {
-                        const expanded = btn.getAttribute('aria-expanded') === 'true';
-                        sublist.style.display = expanded ? 'block' : 'none';
-                    }
-                });
-                topLinks.forEach((el) => (el.style.display = ''));
-                sections.forEach((el) => (el.style.display = ''));
-                return;
-            }
-
-            sections.forEach((el) => (el.style.display = 'none'));
-
-            topLinks.forEach((link) => {
-                const match = link.textContent.toLowerCase().includes(q);
-                link.style.display = match ? '' : 'none';
-            });
-
-            groups.forEach((group) => {
-                const items = Array.from(group.querySelectorAll('.st-nav-sublist li'));
-                const groupMatch = (group.querySelector('.st-nav-group-btn')?.textContent || '').toLowerCase().includes(q);
-                let anyMatch = false;
-
-                items.forEach((li) => {
-                    const text = li.textContent.toLowerCase();
-                    const visible = groupMatch || text.includes(q);
-                    li.style.display = visible ? '' : 'none';
-                    if (visible) anyMatch = true;
-                });
-
-                group.style.display = anyMatch ? '' : 'none';
-                const sublist = group.querySelector('.st-nav-sublist');
-                if (sublist && anyMatch) {
-                    sublist.style.display = 'block';
-                }
-            });
-        });
+        // Scroll active link into view cleanly
+        if (activeLink) {
+            setTimeout(() => {
+                activeLink.scrollIntoView({ block: 'nearest' });
+            }, 80);
+        }
     }
 
     function initMobileDrawerAndMode() {
         const menubar = document.getElementById('appMenubar');
         const backdrop = document.getElementById('stSidebarBackdrop');
         const togglers = document.querySelectorAll('.app-toggler');
-
         if (!menubar) return;
 
-        // Restore desktop mini/full mode
         try {
             const savedMode = localStorage.getItem(SIDEBAR_MODE_KEY);
             if (savedMode && window.innerWidth >= 1191) {
                 document.documentElement.setAttribute('data-app-sidebar', savedMode);
             }
-        } catch {
-            // ignore
-        }
+        } catch {}
 
-        const closeDrawer = () => {
+        backdrop?.addEventListener('click', () => {
             menubar.classList.remove('open');
-            backdrop?.classList.remove('show');
+            backdrop.classList.remove('show');
             togglers.forEach((t) => t.classList.remove('active'));
-        };
+        });
 
-        backdrop?.addEventListener('click', closeDrawer);
-
-        // Observe class changes on menubar so backdrop stays in sync with GXON's main.js
         const observer = new MutationObserver(() => {
             if (window.innerWidth < 1191) {
                 backdrop?.classList.toggle('show', menubar.classList.contains('open'));
             } else {
                 backdrop?.classList.remove('show');
-                const mode = document.documentElement.getAttribute('data-app-sidebar');
-                if (mode === 'full' || mode === 'mini') {
-                    try { localStorage.setItem(SIDEBAR_MODE_KEY, mode); } catch {}
-                }
             }
         });
         observer.observe(menubar, { attributes: true, attributeFilter: ['class'] });
@@ -191,19 +129,17 @@
         const resultsEl = document.getElementById('stCmdResults');
         if (!modalEl || !inputEl || !resultsEl) return;
 
-        // Collect all navigable items directly from the rendered sidebar (already permission-filtered!)
         function collectNavItems() {
             const items = [];
             const seen = new Set();
 
             document.querySelectorAll('#appMenubar a[href]').forEach((a) => {
                 const href = a.getAttribute('href');
-                if (!href || href === '#') return;
-                if (seen.has(href)) return;
+                if (!href || href === '#' || seen.has(href)) return;
                 seen.add(href);
 
                 const groupName = a.closest('.st-nav-group')?.querySelector('.st-nav-group-btn .st-nav-label')?.textContent?.trim()
-                    || 'General';
+                    || 'Workspace';
                 const label = (a.querySelector('.st-nav-label')?.textContent || a.textContent || '').trim().replace(/\s+/g, ' ');
                 const iconClass = a.querySelector('i')?.className
                     || a.closest('.st-nav-group')?.querySelector('.st-nav-group-btn i')?.className
@@ -214,12 +150,10 @@
                 }
             });
 
-            // Also include extra quick actions from data attribute if provided
             const extraRaw = modalEl.dataset.extraItems;
             if (extraRaw) {
                 try {
-                    const extras = JSON.parse(extraRaw);
-                    extras.forEach((ex) => {
+                    JSON.parse(extraRaw).forEach((ex) => {
                         if (ex.href && !seen.has(ex.href)) {
                             seen.add(ex.href);
                             items.push(ex);
@@ -232,6 +166,12 @@
         }
 
         let selectedIdx = 0;
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, (m) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
 
         function renderResults(query) {
             const allItems = collectNavItems();
@@ -248,7 +188,7 @@
                     <div class="text-center py-5">
                         <i class="fi fi-rr-search fs-2 text-muted opacity-50 d-block mb-2"></i>
                         <div class="fw-semibold">No matching modules or pages</div>
-                        <div class="text-muted small">Try searching for tasks, payroll, leaves, or staff</div>
+                        <div class="text-muted small">Try searching for tasks, payroll, leaves, or renewals</div>
                     </div>
                 `;
                 return;
@@ -271,22 +211,15 @@
                     const a = document.createElement('a');
                     a.href = item.href;
                     a.className = 'st-cmd-item' + (flatIdx === 0 ? ' is-selected' : '');
-                    a.dataset.idx = String(flatIdx);
                     a.innerHTML = `
-                        <i class="${item.icon}"></i>
+                        <i class="${escapeHtml(item.icon)}"></i>
                         <span>${escapeHtml(item.label)}</span>
-                        <span class="ms-auto text-muted" style="font-size:0.72rem;">Jump ↵</span>
+                        <span class="ms-auto text-muted" style="font-size:0.72rem;">Open</span>
                     `;
                     resultsEl.appendChild(a);
                     flatIdx++;
                 });
             });
-        }
-
-        function escapeHtml(str) {
-            return str.replace(/[&<>"']/g, (m) => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[m]));
         }
 
         modalEl.addEventListener('shown.bs.modal', () => {
@@ -320,21 +253,18 @@
             links[selectedIdx]?.scrollIntoView({ block: 'nearest' });
         });
 
-        // Ctrl+K / Cmd+K shortcut
         document.addEventListener('keydown', (e) => {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
                 if (window.bootstrap?.Modal) {
-                    const instance = window.bootstrap.Modal.getOrCreateInstance(modalEl);
-                    instance.toggle();
+                    window.bootstrap.Modal.getOrCreateInstance(modalEl).toggle();
                 }
             }
         });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        initSidebarGroups();
-        initSidebarFilter();
+        initSidebarNavigation();
         initMobileDrawerAndMode();
         initCommandPalette();
     });

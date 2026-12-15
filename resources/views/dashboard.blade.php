@@ -70,14 +70,14 @@
               @foreach($statCards as $card)
               <div class="col-6 col-md-4 col-lg-2">
                 <a href="{{ $card['url'] }}" class="text-decoration-none d-block h-100">
-                  <div class="st-stat-card">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                      <span class="st-stat-icon bg-{{ $card['color'] }}-subtle text-{{ $card['color'] }}">
-                        <i class="fi {{ $card['icon'] }}"></i>
-                      </span>
-                      <i class="fi fi-rr-arrow-up-right text-muted" style="font-size:.75rem;"></i>
-                    </div>
-                    <div>
+                  <div class="card st-stat-card h-100 mb-0">
+                    <div class="card-body">
+                      <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="st-stat-icon bg-{{ $card['color'] }}-subtle text-{{ $card['color'] }}">
+                          <i class="fi {{ $card['icon'] }}"></i>
+                        </span>
+                        <i class="fi fi-rr-arrow-up-right text-muted" style="font-size:.75rem;"></i>
+                      </div>
                       <div class="fs-3 fw-bold tabular-nums lh-1 mb-1" style="color: var(--st-text);">{{ $card['value'] }}</div>
                       <div class="text-muted small fw-medium">{{ $card['label'] }}</div>
                     </div>
