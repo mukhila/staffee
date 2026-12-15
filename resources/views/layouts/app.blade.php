@@ -8,7 +8,73 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
 
-  <title>{{ config('app.name', 'Staffee') }}</title>
+  @php
+    $routeName = Route::currentRouteName() ?? '';
+    $routeTitles = [
+      'dashboard' => 'Dashboard',
+      'staff.ess.index' => 'ESS Portal',
+      'staff.tasks.index' => 'My Tasks',
+      'kanban.index' => 'Kanban Board',
+      'staff.bugs.index' => 'Bugs',
+      'staff.test-cases.index' => 'Test Cases',
+      'staff.daily-status-reports.index' => 'Daily Status Reports',
+      'staff.performance.index' => 'Performance Reviews',
+      'staff.attendance.index' => 'My Attendance',
+      'staff.attendance.regularizations.index' => 'Attendance Regularisation',
+      'staff.shifts.index' => 'My Shift',
+      'staff.time-log.index' => 'My Time Log',
+      'staff.my-activity.index' => 'My Activity',
+      'staff.comp-off.index' => 'Comp-Off Claims',
+      'staff.leaves.index' => 'My Leaves',
+      'staff.leaves.team-calendar' => 'Team Leave Calendar',
+      'staff.assets.index' => 'My Assets',
+      'staff.learning.index' => 'Learning & Courses',
+      'staff.profile.index' => 'My Profile',
+      'staff.document-requests.index' => 'Document Requests',
+      'staff.suggestions.index' => 'Suggestions',
+      'staff.payslips.index' => 'My Payslips',
+      'staff.expenses.index' => 'Expense Claims',
+      'staff.tax-declarations.index' => 'Tax Declarations',
+      'chat.index' => 'Direct Messages',
+      'chat.channels.index' => 'Group Channels',
+      'chat.search' => 'Search Messages',
+      'mail.index' => 'Internal Mail — Inbox',
+      'mail.sent' => 'Internal Mail — Sent',
+      'mail.drafts' => 'Internal Mail — Drafts',
+      'mail.create' => 'Compose Mail',
+      'people.directory' => 'People Directory',
+      'people.org-chart' => 'Org Chart',
+      'notifications.index' => 'Notifications',
+      'profile.edit' => 'Account Settings',
+      'profile.security' => 'Security & 2FA',
+      'profile.api-tokens' => 'API Tokens',
+      'admin.staff.index' => 'Staff Directory',
+      'admin.departments.index' => 'Departments',
+      'admin.roles.index' => 'Roles',
+      'admin.roles.matrix' => 'Permission Matrix',
+      'admin.projects.index' => 'Projects',
+      'admin.tasks.index' => 'All Tasks',
+      'admin.clients.index' => 'Clients',
+      'admin.invoices.index' => 'Invoices',
+      'admin.invoices.monthly' => 'Monthly Billing (Digital Marketing)',
+      'admin.renewals.index' => 'Domain & Server Renewals',
+      'admin.renewals.create' => 'Add Domain / Server Renewal',
+      'admin.payroll.dashboard' => 'Payroll Dashboard',
+      'admin.hr.dashboard' => 'HR Dashboard',
+      'admin.monitoring.index' => 'Live Monitoring',
+      'admin.settings.index' => 'Company Settings',
+    ];
+    $derivedTitle = $title
+      ?? ($ViewTitle ?? null)
+      ?? ($routeTitles[$routeName] ?? ($routeName
+          ? \Illuminate\Support\Str::of($routeName)
+              ->replace(['admin.', 'staff.', '.index'], '')
+              ->replace(['.', '-', '_'], ' ')
+              ->title()
+              ->toString()
+          : 'Workspace'));
+  @endphp
+  <title>{{ $derivedTitle }} — Staffee</title>
 
   <link rel="icon" type="image/png" href="{{ asset('assets/images/favicon.png') }}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/images/apple-touch-icon.png') }}">

@@ -61,6 +61,24 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Override Tailwind's `.collapse { visibility: collapse; }` so Bootstrap accordions/collapses never vanish */
+.collapse {
+  visibility: visible !important;
+}
+
+.collapse:not(.show) {
+  display: none !important;
+}
+
+.collapse.show {
+  display: block !important;
+  visibility: visible !important;
+}
+
+.collapsing {
+  visibility: visible !important;
+}
+
 /* ── App Shell Layout ──────────────────────────────────────────────────── */
 .app-wrapper {
   background-color: var(--st-canvas);
@@ -392,6 +410,18 @@ body {
 }
 
 /* Mobile Sidebar Backdrop */
+@media (max-width: 1199.98px) {
+  .app-menubar {
+    left: -280px;
+  }
+  .app-menubar.open {
+    left: 0;
+  }
+  .app-toggler::after {
+    display: none !important;
+  }
+}
+
 .st-sidebar-backdrop {
   position: fixed;
   inset: 0;

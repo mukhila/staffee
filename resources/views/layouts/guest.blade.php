@@ -8,7 +8,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
 
-  <title>{{ config('app.name', 'Staffee') }}</title>
+  @php
+    $guestRoute = Route::currentRouteName() ?? '';
+    $guestTitles = [
+      'login' => 'Sign In',
+      'register' => 'Create Account',
+      'password.request' => 'Forgot Password',
+      'password.reset' => 'Reset Password',
+      'verification.notice' => 'Verify Email',
+      'two-factor.challenge' => 'Two-Step Verification',
+    ];
+    $guestTitle = $guestTitles[$guestRoute] ?? 'Welcome';
+  @endphp
+  <title>{{ $guestTitle }} — Staffee</title>
 
   <link rel="icon" type="image/png" href="{{ asset('assets/images/favicon.png') }}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/images/apple-touch-icon.png') }}">
