@@ -21,7 +21,12 @@ class DashboardController extends Controller
         $user  = auth()->user();
         $today = now()->format('Y-m-d');
 
-        $attendance = Attendance::where('user_id', $user->id)->where('date', $today)->first();
+        $attendance  = Attendance::where('user_id', $user->id)->where('date', $today)->first();
+        $todayPunches = $attendance
+            ? $attendance->punches()->orderBy('punched_at')->get()
+            : collect();
+        $lastPunch    = $todayPunches->last();
+        $currentlyIn  = $lastPunch && $lastPunch->type === 'in';
 
         $pendingTasks = Task::where('assigned_to', $user->id)
             ->where('status', '!=', 'completed')
@@ -36,9 +41,10 @@ class DashboardController extends Controller
             ->get();
 
         $workingHours = null;
-        if ($attendance && $attendance->check_out) {
-            $diff = \Carbon\Carbon::parse($attendance->check_in)->diff(\Carbon\Carbon::parse($attendance->check_out));
-            $workingHours = $diff->format('%H:%I:%S');
+        if ($attendance && ($attendance->worked_minutes ?? 0) > 0) {
+            $wh = floor($attendance->worked_minutes / 60);
+            $wm = $attendance->worked_minutes % 60;
+            $workingHours = sprintf('%02d:%02d', $wh, $wm);
         }
 
         $announcements = Announcement::where('is_active', true)
@@ -115,7 +121,8 @@ class DashboardController extends Controller
             'attendance', 'pendingTasks', 'assignedBugs',
             'workingHours', 'announcements', 'adminStats', 'adminAlerts',
             'leaveBalances', 'todayLoggedMinutes', 'runningTimer', 'geofenceEnabled', 'celebrations',
-            'pendingActions', 'teamToday', 'companyToday'
+            'pendingActions', 'teamToday', 'companyToday',
+            'todayPunches', 'currentlyIn',
         ));
     }
 }

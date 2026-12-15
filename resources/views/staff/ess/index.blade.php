@@ -1,79 +1,91 @@
 <x-app-layout>
-    <div class="container">
+    <div class="container-fluid px-lg-4">
         <div class="app-page-head d-flex flex-wrap gap-3 align-items-center justify-content-between">
-            <div class="clearfix">
-                <h1 class="app-page-title">ESS Portal</h1>
-                <span>Welcome back, {{ $user->name }}</span>
+            <div>
+                <h1 class="app-page-title">Employee Self-Service (ESS)</h1>
+                <span>Welcome back, {{ $user->name }} &middot; Personal HR, attendance, and payroll hub</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('staff.leaves.create') }}" class="btn btn-primary btn-sm">
+                    <i class="fi fi-rr-calendar-plus me-1"></i> Apply for Leave
+                </a>
+                <a href="{{ route('staff.payslips.index') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fi fi-rr-money me-1"></i> Payslips
+                </a>
             </div>
         </div>
 
         {{-- Quick Stats --}}
         <div class="row g-3 mb-4">
             <div class="col-sm-6 col-xl-3">
-                <div class="card h-100">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <div class="flex-shrink-0 bg-warning bg-opacity-10 rounded-3 p-3">
-                            <i class="fi fi-rr-calendar-minus fs-4 text-warning"></i>
+                <a href="{{ route('staff.leaves.index') }}" class="text-decoration-none d-block h-100">
+                    <div class="st-stat-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="st-stat-icon bg-warning-subtle text-warning"><i class="fi fi-rr-calendar-minus"></i></span>
+                            <i class="fi fi-rr-arrow-up-right text-muted small"></i>
                         </div>
                         <div>
-                            <div class="fs-4 fw-bold">{{ $pendingLeaves }}</div>
-                            <div class="text-muted small">Pending Leaves</div>
+                            <div class="fs-3 fw-bold tabular-nums" style="color: var(--st-text);">{{ $pendingLeaves }}</div>
+                            <div class="text-muted small">Pending Leave Requests</div>
                         </div>
                     </div>
-                </div>
+                </a>
             </div>
             <div class="col-sm-6 col-xl-3">
-                <div class="card h-100">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <div class="flex-shrink-0 bg-success bg-opacity-10 rounded-3 p-3">
-                            <i class="fi fi-rr-calendar-clock fs-4 text-success"></i>
+                <a href="{{ route('staff.attendance.index') }}" class="text-decoration-none d-block h-100">
+                    <div class="st-stat-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="st-stat-icon bg-success-subtle text-success"><i class="fi fi-rr-calendar-clock"></i></span>
+                            <i class="fi fi-rr-arrow-up-right text-muted small"></i>
                         </div>
                         <div>
                             @if($todayAttendance)
-                                <div class="fs-6 fw-bold">
+                                <div class="fs-5 fw-bold tabular-nums" style="color: var(--st-text);">
                                     {{ $todayAttendance->check_in ? 'In: '.\Carbon\Carbon::parse($todayAttendance->check_in)->format('H:i') : 'Not checked in' }}
                                 </div>
-                                <div class="small text-muted">
-                                    {{ $todayAttendance->check_out ? 'Out: '.\Carbon\Carbon::parse($todayAttendance->check_out)->format('H:i') : 'Still active' }}
+                                <div class="small text-muted tabular-nums">
+                                    {{ $todayAttendance->check_out ? 'Out: '.\Carbon\Carbon::parse($todayAttendance->check_out)->format('H:i') : 'Shift active' }}
                                 </div>
                             @else
-                                <div class="fs-6 fw-bold text-danger">Not checked in</div>
-                                <div class="small text-muted">Today</div>
+                                <div class="fs-5 fw-bold text-danger">Not checked in</div>
+                                <div class="small text-muted">Today's attendance</div>
                             @endif
                         </div>
                     </div>
-                </div>
+                </a>
             </div>
             <div class="col-sm-6 col-xl-3">
-                <div class="card h-100">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <div class="flex-shrink-0 bg-info bg-opacity-10 rounded-3 p-3">
-                            <i class="fi fi-rr-list-check fs-4 text-info"></i>
+                <a href="{{ route('staff.tasks.index') }}" class="text-decoration-none d-block h-100">
+                    <div class="st-stat-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="st-stat-icon bg-info-subtle text-info"><i class="fi fi-rr-list-check"></i></span>
+                            <i class="fi fi-rr-arrow-up-right text-muted small"></i>
                         </div>
                         <div>
-                            <div class="fs-4 fw-bold">{{ $currentTasksCount }}</div>
+                            <div class="fs-3 fw-bold tabular-nums" style="color: var(--st-text);">{{ $currentTasksCount }}</div>
                             <div class="text-muted small">Active Tasks</div>
                         </div>
                     </div>
-                </div>
+                </a>
             </div>
             <div class="col-sm-6 col-xl-3">
-                <div class="card h-100">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <div class="flex-shrink-0 bg-primary bg-opacity-10 rounded-3 p-3">
-                            <i class="fi fi-rr-money fs-4 text-primary"></i>
+                <a href="{{ route('staff.payslips.index') }}" class="text-decoration-none d-block h-100">
+                    <div class="st-stat-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="st-stat-icon bg-primary-subtle text-primary"><i class="fi fi-rr-money"></i></span>
+                            <i class="fi fi-rr-arrow-up-right text-muted small"></i>
                         </div>
                         <div>
                             @if($upcomingPayslip)
-                                <div class="fs-6 fw-bold">{{ $upcomingPayslip->period_start->format('M Y') }}</div>
-                                <div class="small text-muted">Latest Payslip</div>
+                                <div class="fs-5 fw-bold" style="color: var(--st-text);">{{ $upcomingPayslip->period_start->format('M Y') }}</div>
+                                <div class="small text-muted">Latest Payslip Ready</div>
                             @else
-                                <div class="fs-6 fw-bold text-muted">No payslips yet</div>
+                                <div class="fs-5 fw-bold text-muted">No payslips yet</div>
                                 <div class="small text-muted">Payslips</div>
                             @endif
                         </div>
                     </div>
-                </div>
+                </a>
             </div>
         </div>
 
@@ -82,18 +94,20 @@
             <div class="col-lg-8">
                 {{-- Announcements --}}
                 <div class="card mb-3">
-                    <div class="card-header d-flex align-items-center justify-content-between">
-                        <h6 class="mb-0"><i class="fi fi-rr-megaphone me-2"></i>Recent Announcements</h6>
+                    <div class="card-header d-flex align-items-center justify-content-between border-0 pb-2">
+                        <h6 class="card-title mb-0"><i class="fi fi-rr-megaphone me-2 text-primary"></i>Recent Announcements</h6>
                     </div>
                     <div class="card-body p-0">
                         @forelse($announcements as $ann)
-                        <div class="px-3 py-2 border-bottom">
-                            <div class="fw-semibold">{{ $ann->title }}</div>
-                            <div class="text-muted small">{{ \Illuminate\Support\Str::limit($ann->body, 120) }}</div>
-                            <div class="text-muted small mt-1">{{ $ann->created_at->diffForHumans() }}</div>
+                        <div class="px-3 py-3 border-top">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div class="fw-semibold" style="color: var(--st-text);">{{ $ann->title }}</div>
+                                <span class="text-muted small flex-shrink-0">{{ $ann->created_at->diffForHumans() }}</span>
+                            </div>
+                            <div class="text-muted small mt-1">{{ \Illuminate\Support\Str::limit($ann->body, 140) }}</div>
                         </div>
                         @empty
-                        <div class="px-3 py-4 text-muted text-center">No announcements</div>
+                        <div class="px-3 py-5 text-muted text-center border-top small">No announcements yet</div>
                         @endforelse
                     </div>
                 </div>
@@ -101,21 +115,24 @@
                 {{-- My Team --}}
                 @if($teammates->isNotEmpty())
                 <div class="card mb-3">
-                    <div class="card-header">
-                        <h6 class="mb-0"><i class="fi fi-rr-users me-2"></i>My Team — {{ $user->department?->name }}</h6>
+                    <div class="card-header border-0 pb-2 d-flex justify-content-between align-items-center">
+                        <h6 class="card-title mb-0"><i class="fi fi-rr-users me-2 text-primary"></i>My Team &mdash; {{ $user->department?->name }}</h6>
+                        <a href="{{ route('people.directory') }}" class="btn btn-sm btn-link text-decoration-none">Directory</a>
                     </div>
-                    <div class="card-body">
-                        <div class="d-flex flex-wrap gap-3">
+                    <div class="card-body pt-2">
+                        <div class="row g-2">
                             @foreach($teammates as $mate)
-                            <div class="d-flex align-items-center gap-2">
-                                @if($mate->avatar_url)
-                                    <img src="{{ $mate->avatar_url }}" class="rounded-circle" width="32" height="32" alt="">
-                                @else
-                                    <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width:32px;height:32px;font-size:12px;">
-                                        {{ $mate->avatar_initials }}
-                                    </div>
-                                @endif
-                                <span class="small">{{ $mate->name }}</span>
+                            <div class="col-sm-6 col-md-4">
+                                <div class="d-flex align-items-center gap-2 p-2 rounded-3 border" style="background: var(--st-surface-subtle);">
+                                    @if($mate->avatar_url)
+                                        <img src="{{ $mate->avatar_url }}" class="rounded-circle object-fit-cover" width="34" height="34" alt="{{ $mate->name }}">
+                                    @else
+                                        <div class="rounded-circle bg-primary-subtle text-primary fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width:34px;height:34px;font-size:12px;">
+                                            {{ $mate->avatar_initials }}
+                                        </div>
+                                    @endif
+                                    <span class="small fw-medium text-truncate" style="color: var(--st-text);">{{ $mate->name }}</span>
+                                </div>
                             </div>
                             @endforeach
                         </div>
@@ -127,60 +144,63 @@
             {{-- Right column — Action items --}}
             <div class="col-lg-4">
                 <div class="card mb-3">
-                    <div class="card-header">
-                        <h6 class="mb-0"><i class="fi fi-rr-bell me-2"></i>Pending Actions</h6>
+                    <div class="card-header border-0 pb-2">
+                        <h6 class="card-title mb-0"><i class="fi fi-rr-bell me-2 text-warning"></i>My Pending Requests</h6>
                     </div>
                     <div class="card-body p-0">
                         @if($pendingLeaveRequests->isNotEmpty())
-                        <div class="px-3 pt-2 pb-1">
-                            <div class="small fw-semibold text-muted text-uppercase mb-1">Leaves Awaiting</div>
+                        <div class="px-3 py-2 border-top">
+                            <div class="small fw-bold text-muted text-uppercase mb-1" style="font-size:.7rem;">Leaves Awaiting</div>
                             @foreach($pendingLeaveRequests as $lr)
-                            <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
-                                <span class="small">{{ $lr->type_label }}</span>
-                                <span class="badge bg-{{ $lr->status_color }}">{{ $lr->status_label }}</span>
+                            <div class="d-flex justify-content-between align-items-center py-1">
+                                <span class="small" style="color: var(--st-text);">{{ $lr->type_label }}</span>
+                                <span class="badge bg-{{ $lr->status_color }}-subtle text-{{ $lr->status_color }}">{{ $lr->status_label }}</span>
                             </div>
                             @endforeach
                         </div>
                         @endif
 
                         @if($pendingExpenses->isNotEmpty())
-                        <div class="px-3 pt-2 pb-1">
-                            <div class="small fw-semibold text-muted text-uppercase mb-1">Expense Claims</div>
+                        <div class="px-3 py-2 border-top">
+                            <div class="small fw-bold text-muted text-uppercase mb-1" style="font-size:.7rem;">Expense Claims</div>
                             @foreach($pendingExpenses as $exp)
-                            <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
-                                <span class="small">{{ \Illuminate\Support\Str::limit($exp->title, 30) }}</span>
-                                <span class="badge bg-warning">{{ ucfirst($exp->status) }}</span>
+                            <div class="d-flex justify-content-between align-items-center py-1">
+                                <span class="small" style="color: var(--st-text);">{{ \Illuminate\Support\Str::limit($exp->title, 30) }}</span>
+                                <span class="badge bg-warning-subtle text-warning">{{ ucfirst($exp->status) }}</span>
                             </div>
                             @endforeach
                         </div>
                         @endif
 
                         @if($pendingLeaveRequests->isEmpty() && $pendingExpenses->isEmpty())
-                        <div class="px-3 py-4 text-center text-muted small">No pending actions</div>
+                        <div class="px-3 py-4 text-center text-muted small border-top">No pending requests</div>
                         @endif
                     </div>
                 </div>
 
                 {{-- Quick links --}}
                 <div class="card">
-                    <div class="card-header">
-                        <h6 class="mb-0"><i class="fi fi-rr-link me-2"></i>Quick Links</h6>
+                    <div class="card-header border-0 pb-2">
+                        <h6 class="card-title mb-0"><i class="fi fi-rr-apps me-2 text-primary"></i>Self-Service Shortcuts</h6>
                     </div>
                     <div class="list-group list-group-flush">
-                        <a href="{{ route('staff.leaves.create') }}" class="list-group-item list-group-item-action">
-                            <i class="fi fi-rr-calendar-plus me-2"></i> Apply for Leave
+                        <a href="{{ route('staff.leaves.create') }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                            <i class="fi fi-rr-calendar-plus text-warning"></i> <span>Apply for Leave</span>
                         </a>
-                        <a href="{{ route('staff.document-requests.create') }}" class="list-group-item list-group-item-action">
-                            <i class="fi fi-rr-file-copy me-2"></i> Request Document
+                        <a href="{{ route('staff.document-requests.create') }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                            <i class="fi fi-rr-file-copy text-info"></i> <span>Request Document</span>
                         </a>
-                        <a href="{{ route('staff.suggestions.create') }}" class="list-group-item list-group-item-action">
-                            <i class="fi fi-rr-comment-dots me-2"></i> Submit Suggestion
+                        <a href="{{ route('staff.suggestions.create') }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                            <i class="fi fi-rr-comment-dots text-primary"></i> <span>Submit Suggestion</span>
                         </a>
-                        <a href="{{ route('staff.payslips.index') }}" class="list-group-item list-group-item-action">
-                            <i class="fi fi-rr-money me-2"></i> My Payslips
+                        <a href="{{ route('staff.payslips.index') }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                            <i class="fi fi-rr-money text-success"></i> <span>My Payslips</span>
                         </a>
-                        <a href="{{ route('staff.profile.index') }}" class="list-group-item list-group-item-action">
-                            <i class="fi fi-rr-id-card-clip-alt me-2"></i> My Profile
+                        <a href="{{ route('staff.tax-declarations.index') }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                            <i class="fi fi-rr-file-invoice text-secondary"></i> <span>Tax Declarations</span>
+                        </a>
+                        <a href="{{ route('staff.profile.index') }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                            <i class="fi fi-rr-id-card-clip-alt text-primary"></i> <span>My Profile</span>
                         </a>
                     </div>
                 </div>

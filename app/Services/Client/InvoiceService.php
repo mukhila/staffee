@@ -5,6 +5,8 @@ namespace App\Services\Client;
 use App\Models\Client\Client;
 use App\Models\Client\Invoice;
 use App\Models\Client\InvoiceItem;
+use App\Models\Notification;
+use App\Models\Project;
 use Illuminate\Support\Carbon;
 
 class InvoiceService
@@ -16,8 +18,8 @@ class InvoiceService
     {
         $items = $data['items'] ?? [];
 
-        $subtotal   = '0.000000';
-        $taxAmount  = '0.000000';
+        $subtotal  = '0.000000';
+        $taxAmount = '0.000000';
 
         $preparedItems = [];
         $sortOrder = 0;
@@ -58,6 +60,8 @@ class InvoiceService
             'issued_by'       => $actorId,
             'invoice_date'    => $data['invoice_date'],
             'due_date'        => $data['due_date'],
+            'billing_month'   => $data['billing_month'] ?? null,
+            'is_monthly_auto' => (bool) ($data['is_monthly_auto'] ?? false),
             'currency'        => $data['currency'] ?? $client->currency,
             'subtotal'        => $subtotal,
             'tax_amount'      => $taxAmount,
@@ -73,6 +77,93 @@ class InvoiceService
         }
 
         return $invoice;
+    }
+
+    /**
+     * Generate monthly invoices for Digital Marketing / monthly-billing projects.
+     *
+     * @return array{created: \Illuminate\Support\Collection, skipped: array<int, array{project: Project, reason: string}>}
+     */
+    public function generateMonthlyInvoices(
+        string $billingMonth,
+        int $actorId,
+        ?array $projectIds = null,
+        bool $autoMarkSent = false,
+        int $dueDays = 15
+    ): array {
+        $monthStart = Carbon::createFromFormat('Y-m', $billingMonth)->startOfMonth();
+        $monthLabel = $monthStart->format('M Y');
+
+        $query = Project::with('client')
+            ->monthlyBilling()
+            ->where('status', '!=', 'completed')
+            ->whereNotNull('client_id');
+
+        if ($projectIds !== null && count($projectIds) > 0) {
+            $query->whereIn('id', $projectIds);
+        }
+
+        $projects = $query->orderBy('name')->get();
+
+        $created = collect();
+        $skipped = [];
+
+        foreach ($projects as $project) {
+            if (! $project->client || ! $project->client->is_active) {
+                $skipped[] = ['project' => $project, 'reason' => 'Client missing or inactive'];
+                continue;
+            }
+
+            $alreadyExists = Invoice::where('project_id', $project->id)
+                ->where('billing_month', $billingMonth)
+                ->where('status', '!=', 'cancelled')
+                ->exists();
+
+            if ($alreadyExists) {
+                $skipped[] = ['project' => $project, 'reason' => "Invoice already exists for {$monthLabel}"];
+                continue;
+            }
+
+            $items = $project->buildMonthlyLineItems($monthLabel);
+            $hasPositiveLine = collect($items)->some(fn ($i) => bccomp((string) $i['unit_price'], '0', 6) > 0);
+            if (! $hasPositiveLine) {
+                $skipped[] = ['project' => $project, 'reason' => 'No monthly retainer amount or deliverables configured'];
+                continue;
+            }
+
+            $day = max(1, min((int) ($project->billing_day ?: 1), $monthStart->daysInMonth));
+            $invoiceDate = $monthStart->copy()->day($day);
+            $dueDate     = $invoiceDate->copy()->addDays(max(1, $dueDays));
+
+            $invoice = $this->createInvoice($project->client, [
+                'project_id'      => $project->id,
+                'invoice_date'    => $invoiceDate->toDateString(),
+                'due_date'        => $dueDate->toDateString(),
+                'billing_month'   => $billingMonth,
+                'is_monthly_auto' => true,
+                'currency'        => $project->budget_currency ?: $project->client->currency,
+                'notes'           => "Monthly billing for {$project->name} ({$monthLabel}).",
+                'items'           => $items,
+            ], $actorId);
+
+            if ($autoMarkSent) {
+                $this->markSent($invoice, $actorId);
+            }
+
+            $created->push($invoice);
+        }
+
+        if ($created->isNotEmpty()) {
+            Notification::send(
+                $actorId,
+                'monthly_invoice_generated',
+                "Monthly Invoices Generated ({$monthLabel})",
+                "{$created->count()} monthly invoice(s) generated for Digital Marketing projects.",
+                route('admin.invoices.monthly', ['month' => $billingMonth])
+            );
+        }
+
+        return compact('created', 'skipped');
     }
 
     /**

@@ -70,3 +70,9 @@ Schedule::command('monitoring:weekly-summary')
     ->weeklyOn(1, '08:00')
     ->name('monitoring-weekly-summary')
     ->withoutOverlapping();
+
+// Daily infrastructure alerts: Domain Renewal, Domain Registration, Server Renewal
+Schedule::command('renewals:check')
+    ->dailyAt('08:30')
+    ->name('infrastructure-renewals-check')
+    ->withoutOverlapping();

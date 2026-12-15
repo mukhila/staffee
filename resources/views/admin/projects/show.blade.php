@@ -11,6 +11,11 @@
                 </span>
             </div>
             <div class="d-flex gap-2 flex-wrap">
+                @if(($project->is_monthly_billing || $project->isDigitalMarketing()) && Auth::user()->isAdmin())
+                <a href="{{ route('admin.invoices.create', ['project_id' => $project->id, 'billing_month' => now()->format('Y-m')]) }}" class="btn btn-primary btn-sm">
+                    <i class="fi fi-rr-file-invoice me-1"></i> Create Monthly Invoice
+                </a>
+                @endif
                 <a href="{{ route('admin.projects.timeline', $project) }}" class="btn btn-outline-primary waves-effect">
                     <i class="fi fi-rr-chart-gantt me-1"></i> Timeline
                 </a>

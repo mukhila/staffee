@@ -31,7 +31,7 @@
                             </div>
                             <div class="flex-grow-1 min-w-0">
                                 <div class="d-flex align-items-center gap-1">
-                                    <div class="fw-bold text-dark text-truncate"># {{ $channel->name }}</div>
+                                    <div class="fw-bold text-truncate" style="color: var(--st-text);"># {{ $channel->name }}</div>
                                     @php $unread = $channel->unreadCount(auth()->id()); @endphp
                                     @if($unread > 0)
                                     <span class="badge bg-danger rounded-pill ms-1">{{ $unread }}</span>

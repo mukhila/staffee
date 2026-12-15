@@ -30,4 +30,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (\Illuminate\Http\Request $request) => $request->is('api/*') || $request->expectsJson()
         );
+
+        // 419 Page Expired — redirect back with a friendly message instead of a blank error page.
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, \Illuminate\Http\Request $request) {
+            if (!$request->expectsJson() && !$request->is('api/*')) {
+                return redirect()->back()->withInput()->with('error', 'Your session expired. Please try again.');
+            }
+        });
     })->create();

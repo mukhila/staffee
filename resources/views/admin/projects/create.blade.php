@@ -16,11 +16,12 @@
                     @csrf
                     <div class="mb-3">
                         <label for="name" class="form-label">Project Name</label>
-                        <input type="text" class="form-control" id="name" name="name" required>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ old('name') }}" required>
                     </div>
+                    @include('admin.projects._billing-fields', ['clients' => $clients])
                     <div class="mb-3">
                         <label for="description" class="form-label">Description</label>
-                        <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                        <textarea class="form-control" id="description" name="description" rows="3">{{ old('description') }}</textarea>
                     </div>
                     <div class="row">
                         <div class="col-md-6 mb-3">

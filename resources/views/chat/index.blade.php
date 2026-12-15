@@ -1,76 +1,82 @@
 <x-app-layout>
-    <div class="container-fluid h-100">
-        <div class="row h-100">
-            <!-- Users List -->
-            <div class="col-md-3 border-end bg-white h-100 p-0">
-                <div class="p-3 border-bottom">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h5 class="mb-0">Chats</h5>
-                        <a href="{{ route('chat.search') }}" class="btn btn-sm btn-outline-secondary" title="Search messages" aria-label="Search messages">
-                            <i class="fi fi-rr-search"></i>
-                        </a>
-                    </div>
-                    <input type="search" id="people-filter" class="form-control form-control-sm" placeholder="Find a person" aria-label="Find a person">
-                </div>
-                <div class="list-group list-group-flush overflow-auto" style="height: calc(100vh - 190px);">
-                    @foreach($users as $user)
-                        <a href="#" class="list-group-item list-group-item-action user-chat-item" data-id="{{ $user->id }}">
-                            <div class="d-flex align-items-center">
-                                <div class="avatar avatar-sm rounded-circle me-2">
-                                    @if($user->avatar)
-                                        <img src="{{ Str::startsWith($user->avatar, 'http') ? $user->avatar : asset('storage/' . $user->avatar) }}" alt="{{ $user->name }}" class="rounded-circle object-cover">
-                                    @else
-                                        <img src="{{ asset('assets/images/avatar/avatar1.webp') }}" alt="">
-                                    @endif
-                                </div>
-                                <div>
-                                    <h6 class="mb-0">{{ $user->name }}</h6>
-                                    <small class="text-muted">{{ $user->role }}</small>
-                                </div>
+    <div class="container-fluid px-lg-4">
+        <div class="card overflow-hidden mb-0" style="height: calc(100vh - 140px); min-height: 520px;">
+            <div class="row g-0 h-100">
+                <!-- Users List -->
+                <div class="col-md-4 col-lg-3 border-end d-flex flex-column h-100" style="background: var(--st-surface);">
+                    <div class="p-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="mb-0 fw-bold">Direct Messages</h5>
+                            <div class="d-flex gap-1">
+                                <a href="{{ route('chat.channels.index') }}" class="btn btn-sm btn-outline-secondary" title="Group Channels">
+                                    <i class="fi fi-rr-comments"></i>
+                                </a>
+                                <a href="{{ route('chat.search') }}" class="btn btn-sm btn-outline-secondary" title="Search messages" aria-label="Search messages">
+                                    <i class="fi fi-rr-search"></i>
+                                </a>
                             </div>
-                        </a>
-                    @endforeach
-                </div>
-            </div>
-
-            <!-- Chat Area -->
-            <div class="col-md-9 d-flex flex-column h-100 p-0">
-                <div class="p-3 border-bottom bg-white d-none" id="chat-header">
-                    <h5 class="mb-0" id="chat-user-name">Select a user</h5>
-                </div>
-                
-                <div class="flex-grow-1 p-3 overflow-auto bg-light" id="chat-messages" style="height: calc(100vh - 220px);">
-                    <div class="d-flex justify-content-center align-items-center h-100 text-muted">
-                        Select a user to start chatting
+                        </div>
+                        <input type="search" id="people-filter" class="form-control form-control-sm" placeholder="Find a colleague…" aria-label="Find a person">
+                    </div>
+                    <div class="list-group list-group-flush overflow-auto flex-grow-1">
+                        @foreach($users as $user)
+                            <a href="#" class="list-group-item list-group-item-action user-chat-item py-2 px-3" data-id="{{ $user->id }}">
+                                <div class="d-flex align-items-center gap-2">
+                                    @if($user->avatar_url)
+                                        <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="rounded-circle object-fit-cover flex-shrink-0" width="36" height="36">
+                                    @else
+                                        <div class="rounded-circle bg-primary-subtle text-primary fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width:36px;height:36px;font-size:.78rem;">
+                                            {{ $user->avatar_initials }}
+                                        </div>
+                                    @endif
+                                    <div class="min-w-0">
+                                        <h6 class="mb-0 small fw-semibold text-truncate">{{ $user->name }}</h6>
+                                        <small class="text-muted text-truncate d-block" style="font-size:.72rem;">{{ $user->designation ?: ucfirst($user->role) }}</small>
+                                    </div>
+                                </div>
+                            </a>
+                        @endforeach
                     </div>
                 </div>
 
-                <div class="p-3 border-top bg-white d-none" id="chat-input-area">
-                    <form id="chat-form" class="d-flex gap-2 align-items-center" enctype="multipart/form-data">
-                        <input type="hidden" id="chat-to-id">
-                        
-                        <!-- Attachment Button -->
-                        <label for="attachment-input" class="btn btn-light text-secondary mb-0" style="cursor: pointer;">
-                            <i class="fi fi-rr-clip"></i>
-                        </label>
-                        <input type="file" id="attachment-input" class="d-none" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip">
+                <!-- Chat Area -->
+                <div class="col-md-8 col-lg-9 d-flex flex-column h-100">
+                    <div class="p-3 border-bottom d-none align-items-center" id="chat-header" style="background: var(--st-surface); display: flex;">
+                        <h6 class="mb-0 fw-bold" id="chat-user-name">Select a colleague</h6>
+                    </div>
 
-                        <!-- Emoji Button -->
-                        <button type="button" class="btn btn-light text-secondary" id="emoji-btn">
-                            <i class="fi fi-rr-smile"></i>
-                        </button>
+                    <div class="flex-grow-1 p-3 overflow-auto" id="chat-messages" style="background: var(--st-surface-subtle);">
+                        <div class="d-flex flex-column justify-content-center align-items-center h-100 text-muted">
+                            <i class="fi fi-rr-comment-alt fs-1 opacity-25 mb-2"></i>
+                            <div class="fw-medium">Select a colleague to start chatting</div>
+                        </div>
+                    </div>
 
-                        <input type="text" class="form-control" id="message-input" placeholder="Type a message..." autocomplete="off">
-                        
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fi fi-rr-paper-plane"></i>
-                        </button>
-                    </form>
-                    <div id="file-preview" class="mt-2 d-none">
-                        <span class="badge bg-light text-dark border">
-                            <span id="file-name"></span>
-                            <button type="button" class="btn-close btn-close-white ms-2" style="font-size: 0.5rem;" id="remove-file"></button>
-                        </span>
+                    <div class="p-3 border-top d-none" id="chat-input-area" style="background: var(--st-surface);">
+                        <form id="chat-form" class="d-flex gap-2 align-items-center" enctype="multipart/form-data">
+                            <input type="hidden" id="chat-to-id">
+
+                            <label for="attachment-input" class="btn btn-outline-secondary btn-sm mb-0" style="cursor: pointer;" title="Attach file">
+                                <i class="fi fi-rr-clip"></i>
+                            </label>
+                            <input type="file" id="attachment-input" class="d-none" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip">
+
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="emoji-btn" title="Emoji">
+                                <i class="fi fi-rr-smile"></i>
+                            </button>
+
+                            <input type="text" class="form-control" id="message-input" placeholder="Type a message…" autocomplete="off">
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fi fi-rr-paper-plane"></i>
+                            </button>
+                        </form>
+                        <div id="file-preview" class="mt-2 d-none">
+                            <span class="badge bg-secondary-subtle text-secondary border">
+                                <span id="file-name"></span>
+                                <button type="button" class="btn-close ms-2" style="font-size: 0.5rem;" id="remove-file"></button>
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>

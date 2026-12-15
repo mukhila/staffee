@@ -3,13 +3,21 @@
 namespace App\Services\Shift;
 
 use App\Models\Attendance;
+use App\Models\AttendancePunch;
 use App\Models\User;
 use Carbon\Carbon;
 use InvalidArgumentException;
 
 /**
- * Check-in and check-out, shared by the web dashboard and the API so both
- * follow the same rules (one record a day, office geofence, shift validation).
+ * Handles check-in and check-out with full multi-punch support
+ * (morning → lunch out → lunch in → tea out → tea in → evening out).
+ *
+ * Rules:
+ *  - You cannot punch 'in' while you are already 'in'.
+ *  - You cannot punch 'out' while you are already 'out' (or never checked in).
+ *  - worked_minutes = sum of all complete in→out intervals.
+ *  - check_in on attendances = first in-punch of the day (preserved for shift validation).
+ *  - check_out on attendances = latest out-punch (updated on each out).
  */
 class AttendanceClockService
 {
@@ -19,59 +27,90 @@ class AttendanceClockService
         private readonly GeofenceService $geofence,
     ) {}
 
-    /**
-     * @throws InvalidArgumentException with a message fit to show the employee
-     */
-    public function checkIn(User $user, mixed $latitude = null, mixed $longitude = null): Attendance
+    public function checkIn(User $user, mixed $latitude = null, mixed $longitude = null, ?string $note = null): Attendance
     {
-        $today = Carbon::today();
+        $today    = Carbon::today();
+        $location = $this->resolveLocation($latitude, $longitude);
+        $now      = now();
 
-        $existing = Attendance::where('user_id', $user->id)
-            ->whereDate('date', $today->toDateString())
-            ->exists();
+        $attendance = $this->today($user);
 
-        if ($existing) {
-            throw new InvalidArgumentException('You have already checked in today.');
+        if (!$attendance) {
+            // First punch of the day — create the daily record
+            $shift = $this->shiftService->getShiftForDate($user, $today);
+
+            $attendance = Attendance::create([
+                'user_id'              => $user->id,
+                'date'                 => $today->toDateString(),
+                'check_in'             => $now->format('H:i:s'),
+                'status'               => 'present',
+                'shift_id'             => $shift?->id,
+                'is_shift_day'         => $shift !== null,
+                'check_in_latitude'    => $location['latitude']   ?? null,
+                'check_in_longitude'   => $location['longitude']  ?? null,
+                'check_in_distance_m'  => $location['distance_m'] ?? null,
+            ]);
+        } else {
+            // Returning from a break — last punch must be 'out'
+            $lastPunch = $attendance->punches()->latest('punched_at')->first();
+            if ($lastPunch && $lastPunch->type === 'in') {
+                throw new InvalidArgumentException('You are already checked in.');
+            }
         }
 
-        $location = $this->resolveLocation('check_in', $latitude, $longitude);
+        AttendancePunch::create([
+            'attendance_id' => $attendance->id,
+            'user_id'       => $user->id,
+            'type'          => 'in',
+            'punched_at'    => $now,
+            'note'          => $note,
+            'latitude'      => $location['latitude']   ?? null,
+            'longitude'     => $location['longitude']  ?? null,
+            'distance_m'    => $location['distance_m'] ?? null,
+        ]);
 
-        // Resolve the shift for today (null = free-clock / holiday)
-        $shift = $this->shiftService->getShiftForDate($user, $today);
-
-        return Attendance::create([
-            'user_id'      => $user->id,
-            'date'         => $today->toDateString(),
-            'check_in'     => now()->format('H:i:s'),
-            'status'       => 'present',
-            'shift_id'     => $shift?->id,
-            'is_shift_day' => $shift !== null,
-        ] + $location);
+        return $attendance;
     }
 
-    /**
-     * @throws InvalidArgumentException with a message fit to show the employee
-     */
-    public function checkOut(User $user, mixed $latitude = null, mixed $longitude = null): Attendance
+    public function checkOut(User $user, mixed $latitude = null, mixed $longitude = null, ?string $note = null): Attendance
     {
         $attendance = $this->today($user);
 
-        if (!$attendance || !$attendance->check_in) {
+        if (!$attendance) {
             throw new InvalidArgumentException('You have not checked in today.');
         }
 
-        if ($attendance->check_out) {
-            throw new InvalidArgumentException('You have already checked out today.');
+        $lastPunch = $attendance->punches()->latest('punched_at')->first();
+        if (!$lastPunch || $lastPunch->type === 'out') {
+            throw new InvalidArgumentException('You have not checked in yet (or already checked out).');
         }
 
-        $location = $this->resolveLocation('check_out', $latitude, $longitude);
+        $location = $this->resolveLocation($latitude, $longitude);
+        $now      = now();
 
-        $attendance->update(['check_out' => now()->format('H:i:s')] + $location);
+        AttendancePunch::create([
+            'attendance_id' => $attendance->id,
+            'user_id'       => $user->id,
+            'type'          => 'out',
+            'punched_at'    => $now,
+            'note'          => $note,
+            'latitude'      => $location['latitude']   ?? null,
+            'longitude'     => $location['longitude']  ?? null,
+            'distance_m'    => $location['distance_m'] ?? null,
+        ]);
 
-        // Run shift validation immediately on check-out for shift days
+        $attendance->update([
+            'check_out'             => $now->format('H:i:s'),
+            'check_out_latitude'    => $location['latitude']   ?? null,
+            'check_out_longitude'   => $location['longitude']  ?? null,
+            'check_out_distance_m'  => $location['distance_m'] ?? null,
+        ]);
+
+        $attendance->recalculateWorkedMinutes();
+
+        // Run shift validation on each check-out for shift days
         if ($attendance->is_shift_day) {
-            $attendance->refresh();
-            $this->validationService->validate($attendance);
+            $this->validationService->validate($attendance->fresh());
         }
 
         return $attendance->fresh();
@@ -89,13 +128,9 @@ class AttendanceClockService
         return $this->geofence->isEnabled();
     }
 
-    /**
-     * When the office geofence is on, require a position inside it and return the
-     * columns to store. When it is off, nothing is read or stored.
-     *
-     * @throws InvalidArgumentException
-     */
-    private function resolveLocation(string $prefix, mixed $latitude, mixed $longitude): array
+    // ── Helpers ───────────────────────────────────────────────────────────────
+
+    private function resolveLocation(mixed $latitude, mixed $longitude): array
     {
         if (!$this->geofence->isEnabled()) {
             return [];
@@ -104,9 +139,9 @@ class AttendanceClockService
         $distance = $this->geofence->assertInside($latitude, $longitude);
 
         return [
-            "{$prefix}_latitude"   => (float) $latitude,
-            "{$prefix}_longitude"  => (float) $longitude,
-            "{$prefix}_distance_m" => $distance,
+            'latitude'   => (float) $latitude,
+            'longitude'  => (float) $longitude,
+            'distance_m' => $distance,
         ];
     }
 }

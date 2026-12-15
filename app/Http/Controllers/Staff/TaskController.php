@@ -31,6 +31,6 @@ class TaskController extends Controller
             'status' => $request->status,
         ]);
 
-        return redirect()->back()->with('success', 'Task status updated successfully.');
+        return redirect()->route('staff.tasks.index')->with('success', 'Task status updated successfully.');
     }
 }

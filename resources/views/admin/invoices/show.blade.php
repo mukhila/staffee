@@ -49,6 +49,9 @@
                                     <dt class="col-sm-5">Invoice #</dt><dd class="col-sm-7">{{ $invoice->invoice_number }}</dd>
                                     <dt class="col-sm-5">Client</dt><dd class="col-sm-7">{{ $invoice->client?->name }}</dd>
                                     <dt class="col-sm-5">Project</dt><dd class="col-sm-7">{{ $invoice->project?->name ?? '—' }}</dd>
+                                    @if($invoice->billing_month)
+                                    <dt class="col-sm-5">Billing Month</dt><dd class="col-sm-7"><span class="badge bg-primary-subtle text-primary">{{ \Carbon\Carbon::createFromFormat('Y-m', $invoice->billing_month)->format('F Y') }}</span></dd>
+                                    @endif
                                     <dt class="col-sm-5">Issued By</dt><dd class="col-sm-7">{{ $invoice->issuedBy?->name }}</dd>
                                 </dl>
                             </div>

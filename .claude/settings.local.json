@@ -40,7 +40,21 @@
       "PowerShell(git *)",
       "Bash(echo \"Exit: $?\")",
       "PowerShell(php \"C:\\\\Users\\\\new\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\D--xampp-htdocs-staffee\\\\c89c3afc-4b34-46b1-9dc8-989d6ef385f3\\\\scratchpad\\\\check_paths.php\" 2>&1)",
-      "PowerShell(Remove-Item *)"
+      "PowerShell(Remove-Item *)",
+      "PowerShell(New-Item *)",
+      "PowerShell(cmd /c mklink /D \"D:\\\\xampp\\\\htdocs\\\\staffee\\\\.claude\\\\worktrees\\\\agent-a919e55f5da7de4bd\\\\vendor\" \"D:\\\\xampp\\\\htdocs\\\\staffee\\\\vendor\" 2>&1)",
+      "PowerShell(cd \"D:\\\\xampp\\\\htdocs\\\\staffee\\\\.claude\\\\worktrees\\\\agent-adf4365b0a2798ef8\" && if \\(!\\(Test-Path \"vendor\"\\)\\) { cmd /c \"mklink /J vendor D:\\\\xampp\\\\htdocs\\\\staffee\\\\vendor\" } && echo \"vendor linked\")",
+      "PowerShell(tail *)",
+      "PowerShell(php artisan test 2>&1 | Select-Object -Last 20)",
+      "Bash(grep -rn \"TimeTracker::\\\\|TimeTracker \\\\$\" D:/xampp/htdocs/staffee/app/Http/Controllers/)",
+      "Bash(grep -v \"//\\\\|use App\")",
+      "PowerShell(& \"D:\\\\xampp\\\\mysql\\\\bin\\\\mysql.exe\" -u root -e \"DROP DATABASE IF EXISTS staffee; CREATE DATABASE staffee CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\" 2>&1)",
+      "PowerShell($result = & \"D:\\\\xampp\\\\mysql\\\\bin\\\\mysql.exe\" -u root -e \"DROP DATABASE IF EXISTS staffee; CREATE DATABASE staffee CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\" 2>&1; Write-Output $result; Write-Output \"Exit: $LASTEXITCODE\")",
+      "PowerShell(Get-Process *)",
+      "PowerShell(Test-NetConnection *)",
+      "PowerShell(Set-Location \"D:\\\\xampp\\\\htdocs\\\\staffee\"; php artisan migrate --no-interaction 2>&1 | Where-Object { $_ -notmatch \"Deprecated|PDO::MYSQL\" })",
+      "PowerShell(Start-Sleep -Seconds 5; $proc = Get-Process -Name mysqld -ErrorAction SilentlyContinue; if \\($proc\\) { Write-Output \"MySQL still running: $\\($proc.Id\\)\" } else { Write-Output \"MySQL stopped\" })",
+      "PowerShell(Get-ChildItem \"D:\\\\xampp\\\\mysql\\\\data\\\\staffee\" -ErrorAction SilentlyContinue | Select-Object Name, Length; Write-Host \"---\"; & \"D:\\\\xampp\\\\mysql\\\\bin\\\\mysql.exe\" -u root -e \"SELECT version\\(\\)\" 2>&1)"
     ]
   }
 }

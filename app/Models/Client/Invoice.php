@@ -16,6 +16,8 @@ class Invoice extends Model
         'issued_by',
         'invoice_date',
         'due_date',
+        'billing_month',
+        'is_monthly_auto',
         'currency',
         'subtotal',
         'tax_amount',
@@ -31,6 +33,7 @@ class Invoice extends Model
         return [
             'invoice_date'    => 'date',
             'due_date'        => 'date',
+            'is_monthly_auto' => 'boolean',
             'subtotal'        => 'decimal:6',
             'tax_amount'      => 'decimal:6',
             'discount_amount' => 'decimal:6',

@@ -4,6 +4,7 @@ namespace App\Services\Dashboard;
 
 use App\Models\Attendance;
 use App\Models\AttendanceRegularization;
+use App\Models\Client\InfrastructureRenewal;
 use App\Models\Expense\ExpenseClaim;
 use App\Models\HR\DocumentRequest;
 use App\Models\Leave\CompOffCredit;
@@ -15,6 +16,7 @@ use App\Models\User;
 use App\Services\Leave\LeaveApprovalService;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Role-aware dashboard cards: what is waiting on me, how my team is doing
@@ -53,6 +55,16 @@ class DashboardInsightsService
             $add('Expense claims', ExpenseClaim::where('status', 'submitted')->count(), route('admin.expenses.index', ['status' => 'submitted']), 'fi-rr-receipt');
             $add('Document requests', DocumentRequest::where('status', 'pending')->count(), route('admin.document-requests.index'), 'fi-rr-document');
             $add('Payroll adjustments', PayrollAdjustment::where('status', 'pending')->count(), route('admin.payroll.adjustments.index'), 'fi-rr-money-check-edit');
+            if (Schema::hasTable('infrastructure_renewals')) {
+                $add(
+                    'Domain & server renewals',
+                    InfrastructureRenewal::whereNotIn('status', ['cancelled', 'renewed'])
+                        ->whereDate('expiry_date', '<=', now()->addDays(30)->toDateString())
+                        ->count(),
+                    route('admin.renewals.index'),
+                    'fi-rr-globe'
+                );
+            }
         }
 
         return $items;

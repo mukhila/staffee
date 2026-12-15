@@ -30,24 +30,21 @@
                     <td>{{ $task->project->name }}</td>
                     <td>{{ $task->due_date }}</td>
                     <td>
-                        @if($task->status == 'pending' || $task->status == 'in_progress')
-                            @php
-                                $activeTimer = \App\Models\TimeTracker::where('user_id', auth()->id())
-                                    ->where('trackable_type', \App\Models\Task::class)
-                                    ->where('trackable_id', $task->id)
-                                    ->whereNull('end_time')
-                                    ->first();
-                            @endphp
-
-                            @if($activeTimer)
-                                <button type="button" class="btn btn-sm btn-danger stop-timer-btn" data-id="{{ $task->id }}" data-type="task" data-bs-toggle="modal" data-bs-target="#stopTimerModal">
-                                    <i class="fi fi-rr-stop"></i> Stop
-                                </button>
-                            @else
-                                <button type="button" class="btn btn-sm btn-success start-timer-btn" data-id="{{ $task->id }}" data-type="task">
-                                    <i class="fi fi-rr-play"></i> Start
-                                </button>
-                            @endif
+                        @php
+                            $activeTimer = \App\Models\TimeTracker::where('user_id', auth()->id())
+                                ->where('trackable_type', \App\Models\Task::class)
+                                ->where('trackable_id', $task->id)
+                                ->whereNull('end_time')
+                                ->first();
+                        @endphp
+                        @if($activeTimer)
+                            <button type="button" class="btn btn-sm btn-danger stop-timer-btn" data-id="{{ $task->id }}" data-type="task" data-bs-toggle="modal" data-bs-target="#stopTimerModal">
+                                <i class="fi fi-rr-stop"></i> Stop
+                            </button>
+                        @elseif($task->status == 'pending' || $task->status == 'in_progress')
+                            <button type="button" class="btn btn-sm btn-success start-timer-btn" data-id="{{ $task->id }}" data-type="task">
+                                <i class="fi fi-rr-play"></i> Start
+                            </button>
                         @endif
                     </td>
                     <td>

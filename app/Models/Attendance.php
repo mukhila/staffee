@@ -35,9 +35,40 @@ class Attendance extends Model
         return $this->hasMany(\App\Models\Shift\AttendanceException::class);
     }
 
+    public function punches()
+    {
+        return $this->hasMany(AttendancePunch::class)->orderBy('punched_at');
+    }
+
     public function getWorkedHoursAttribute(): float
     {
         return round(($this->worked_minutes ?? 0) / 60, 2);
+    }
+
+    /** True if the latest punch for this record is an 'in' (employee is currently at work). */
+    public function isCurrentlyIn(): bool
+    {
+        $last = $this->punches()->latest('punched_at')->first();
+        return $last && $last->type === 'in';
+    }
+
+    /** Recompute worked_minutes from all complete in→out pairs and save. */
+    public function recalculateWorkedMinutes(): void
+    {
+        $punches = $this->punches()->get();
+        $minutes = 0;
+        $openIn  = null;
+
+        foreach ($punches as $punch) {
+            if ($punch->type === 'in') {
+                $openIn = $punch->punched_at;
+            } elseif ($punch->type === 'out' && $openIn !== null) {
+                $minutes += (int) $openIn->diffInMinutes($punch->punched_at);
+                $openIn  = null;
+            }
+        }
+
+        $this->update(['worked_minutes' => $minutes]);
     }
 
     public function isValidated(): bool

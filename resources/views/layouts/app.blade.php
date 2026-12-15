@@ -2,42 +2,30 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
-
-  <!-- begin::GXON Meta Basic -->
   <meta charset="utf-8">
-  <meta name="theme-color" content="#316AFF">
-  <meta name="robots" content="index, follow">
-  <meta name="author" content="LayoutDrop">
+  <meta name="theme-color" content="#2563EB">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
 
-  <title>{{ config('app.name', 'Staff Management') }}</title>
+  <title>{{ config('app.name', 'Staffee') }}</title>
 
-  <!-- begin::GXON Favicon Tags -->
   <link rel="icon" type="image/png" href="{{ asset('assets/images/favicon.png') }}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/images/apple-touch-icon.png') }}">
-  <!-- end::GXON Favicon Tags -->
 
-  <!-- begin::GXON Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
-  <!-- end::GXON Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
 
-  <!-- begin::GXON Required Stylesheet -->
   <link rel="stylesheet" href="{{ asset('assets/libs/flaticon/css/all/all.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/libs/lucide/lucide.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/libs/fontawesome/css/all.min.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/libs/simplebar/simplebar.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/libs/node-waves/waves.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/libs/bootstrap-select/css/bootstrap-select.min.css') }}">
-  <!-- end::GXON Required Stylesheet -->
-
-  <!-- begin::GXON CSS Stylesheet -->
   <link rel="stylesheet" href="{{ asset('assets/libs/flatpickr/flatpickr.min.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/libs/datatables/datatables.min.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
-  <!-- end::GXON CSS Stylesheet -->
 
   @vite(['resources/css/app.css', 'resources/js/app.js'])
   @stack('styles')
@@ -50,44 +38,7 @@
 
     @include('layouts.partials.sidebar')
 
-    <!-- begin::GXON Sidebar right -->
-    <div class="app-sidebar-end">
-      <ul class="sidebar-list">
-        <li>
-          <a href="#">
-            <div class="avatar avatar-sm bg-warning shadow-sharp-warning rounded-circle text-white mx-auto mb-2">
-              <i class="fi fi-rr-to-do"></i>
-            </div>
-            <span class="text-dark">Task</span>
-          </a>
-        </li>
-        <li>
-          <a href="#">
-            <div class="avatar avatar-sm bg-secondary shadow-sharp-secondary rounded-circle text-white mx-auto mb-2">
-              <i class="fi fi-rr-interrogation"></i>
-            </div>
-            <span class="text-dark">Help</span>
-          </a>
-        </li>
-        <li>
-          <a href="#">
-            <div class="avatar avatar-sm bg-info shadow-sharp-info rounded-circle text-white mx-auto mb-2">
-              <i class="fi fi-rr-calendar"></i>
-            </div>
-            <span class="text-dark">Event</span>
-          </a>
-        </li>
-        <li>
-          <a href="#">
-            <div class="avatar avatar-sm bg-gray shadow-sharp-gray rounded-circle text-white mx-auto mb-2">
-              <i class="fi fi-rr-settings"></i>
-            </div>
-            <span class="text-dark">Settings</span>
-          </a>
-        </li>
-      </ul>
-    </div>
-    <!-- end::GXON Sidebar right -->
+    <div class="st-sidebar-backdrop" id="stSidebarBackdrop" aria-hidden="true"></div>
 
     <main class="app-wrapper">
         {{ $slot }}
@@ -97,7 +48,51 @@
 
   </div>
 
-  <!-- begin::GXON Page Scripts -->
+  {{-- Global Command Search Modal (Ctrl+K / Cmd+K) --}}
+  @php
+    $cmdExtras = [
+      ['label' => 'Apply for Leave', 'href' => route('staff.leaves.create'), 'category' => 'Quick Actions', 'icon' => 'fi fi-rr-calendar-minus'],
+      ['label' => 'Submit Daily Status Report', 'href' => route('staff.daily-status-reports.create'), 'category' => 'Quick Actions', 'icon' => 'fi fi-rr-document'],
+      ['label' => 'Report a Bug', 'href' => route('staff.bugs.create'), 'category' => 'Quick Actions', 'icon' => 'fi fi-rr-bug'],
+      ['label' => 'New Expense Claim', 'href' => route('staff.expenses.create'), 'category' => 'Quick Actions', 'icon' => 'fi fi-rr-receipt'],
+      ['label' => 'Compose Mail', 'href' => route('mail.create'), 'category' => 'Quick Actions', 'icon' => 'fi fi-rr-envelope'],
+      ['label' => 'Account Settings', 'href' => route('profile.edit'), 'category' => 'My Account', 'icon' => 'fi fi-rr-user'],
+      ['label' => 'Security & 2FA', 'href' => route('profile.security'), 'category' => 'My Account', 'icon' => 'fi fi-rr-shield-check'],
+      ['label' => 'Personal API Tokens', 'href' => route('profile.api-tokens'), 'category' => 'My Account', 'icon' => 'fi fi-rr-key'],
+      ['label' => 'All Notifications', 'href' => route('notifications.index'), 'category' => 'My Account', 'icon' => 'fi fi-rr-bell'],
+    ];
+    if (Auth::user()?->isAdmin()) {
+      $cmdExtras[] = ['label' => 'New Announcement', 'href' => route('admin.announcements.create'), 'category' => 'Quick Actions', 'icon' => 'fi fi-rr-megaphone'];
+      $cmdExtras[] = ['label' => 'Add Staff Member', 'href' => route('admin.staff.create'), 'category' => 'Quick Actions', 'icon' => 'fi fi-rr-user-add'];
+      $cmdExtras[] = ['label' => 'Generate Monthly DM Invoices', 'href' => route('admin.invoices.monthly'), 'category' => 'Quick Actions', 'icon' => 'fi fi-rr-calendar-clock'];
+      $cmdExtras[] = ['label' => 'Add Domain / Server Renewal', 'href' => route('admin.renewals.create'), 'category' => 'Quick Actions', 'icon' => 'fi fi-rr-globe'];
+    }
+    if (Auth::user()?->hasPermission('create-project')) {
+      $cmdExtras[] = ['label' => 'New Project', 'href' => route('admin.projects.create'), 'category' => 'Quick Actions', 'icon' => 'fi fi-rr-briefcase'];
+    }
+    if (Auth::user()?->hasPermission('create-task')) {
+      $cmdExtras[] = ['label' => 'New Task', 'href' => route('admin.tasks.create'), 'category' => 'Quick Actions', 'icon' => 'fi fi-rr-list-check'];
+    }
+  @endphp
+  <div class="modal fade st-cmd-modal" id="searchResultsModal" tabindex="-1" aria-labelledby="stCmdSearchLabel" aria-hidden="true" data-extra-items='@json($cmdExtras)'>
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="st-cmd-input-wrap">
+          <i class="fi fi-rr-search text-primary"></i>
+          <label for="stCmdSearchInput" id="stCmdSearchLabel" class="visually-hidden">Jump to module or action</label>
+          <input type="search" id="stCmdSearchInput" class="st-cmd-input" placeholder="Search modules, pages, or quick actions..." autocomplete="off">
+          <span class="st-kbd">ESC</span>
+        </div>
+        <div class="st-cmd-results" id="stCmdResults"></div>
+        <div class="px-3 py-2 border-top d-flex align-items-center justify-content-between text-muted" style="font-size: 0.74rem;">
+          <span>Use <kbd class="px-1 border rounded">↑</kbd> <kbd class="px-1 border rounded">↓</kbd> to navigate, <kbd class="px-1 border rounded">Enter</kbd> to open</span>
+          <span>Shortcut: <kbd class="px-1 border rounded">Ctrl</kbd> + <kbd class="px-1 border rounded">K</kbd></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page Scripts -->
   <script src="{{ asset('assets/libs/global/global.min.js') }}"></script>
   <script src="{{ asset('assets/libs/sortable/Sortable.min.js') }}"></script>
   <script src="{{ asset('assets/libs/chartjs/chart.js') }}"></script>
@@ -108,7 +103,6 @@
   <script src="{{ asset('assets/js/todolist.js') }}"></script>
   <script src="{{ asset('assets/js/appSettings.js') }}"></script>
   <script src="{{ asset('assets/js/main.js') }}"></script>
-  <!-- end::GXON Page Scripts -->
   @stack('scripts')
 </body>
 

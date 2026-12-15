@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\View\Composers\NavigationComposer;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,6 +13,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        View::composer(
+            ['layouts.partials.header', 'layouts.partials.sidebar'],
+            NavigationComposer::class
+        );
         // Personal API tokens: 60 requests a minute per user.
         \Illuminate\Support\Facades\RateLimiter::for('api', function (\Illuminate\Http\Request $request) {
             return \Illuminate\Cache\RateLimiting\Limit::perMinute(60)

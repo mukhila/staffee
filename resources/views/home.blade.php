@@ -3,363 +3,274 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Staffee</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Staffee — Workforce Operating System</title>
+    <link rel="icon" type="image/png" href="{{ asset('assets/images/favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
-        :root {
-            --brand-dark: #022a65;
-            --brand-gold: #f89f10;
-            --brand-blue: #1861cf;
-            --brand-green: #17ac8e;
-        }
-
         body {
-            font-family: 'Instrument Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             background: #f8fafc;
+            color: #0f172a;
         }
-
-        .btn-gold {
-            background-color: var(--brand-gold);
-            color: var(--brand-dark);
-        }
-
-        .btn-gold:hover {
-            background-color: #f7a330;
-        }
-
-        .btn-blue {
-            background-color: var(--brand-blue);
-            color: #ffffff;
-        }
-
-        .decor-glow {
-            position: absolute;
-            border-radius: 999px;
-            filter: blur(40px);
-            opacity: 0.55;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            * {
-                scroll-behavior: auto !important;
-                animation: none !important;
-                transition: none !important;
-            }
+        .st-hero-grid {
+            background-image: radial-gradient(rgba(37, 99, 235, 0.12) 1px, transparent 1px);
+            background-size: 24px 24px;
         }
     </style>
 </head>
-<body class="antialiased text-slate-900">
-    <nav class="sticky top-0 z-50 bg-white/95 border-b border-slate-200 backdrop-blur-sm">
+<body class="antialiased bg-slate-50 text-slate-900">
+    {{-- Navbar --}}
+    <header class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex h-16 items-center justify-between">
-                <a href="{{ url('/') }}" class="flex items-center gap-3">
-                    <img src="{{ asset('assets/images/logo.png') }}" alt="Staffee logo" class="h-11 w-11 rounded-2xl border border-slate-200 object-cover shadow-sm">
+            <div class="flex h-16 items-center justify-between gap-4">
+                <a href="{{ url('/') }}" class="flex items-center gap-3 text-decoration-none">
+                    <img src="{{ asset('assets/images/logo.png') }}" alt="Staffee logo" class="h-10 w-10 rounded-xl border border-slate-200 object-cover shadow-sm">
                     <div>
-                        <p class="text-base font-semibold text-[#022a65]">Staffee</p>
-                        <p class="text-xs uppercase tracking-[0.25em] text-slate-500">Workforce platform</p>
+                        <p class="text-base font-extrabold tracking-tight text-slate-900 leading-none">Staffee</p>
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500 mt-1">Workforce OS</p>
                     </div>
                 </a>
+
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+                    <a href="#modules" class="hover:text-blue-600 transition">Modules</a>
+                    <a href="#architecture" class="hover:text-blue-600 transition">Platform</a>
+                    <a href="{{ route('jobs.index') }}" class="hover:text-blue-600 transition">Careers</a>
+                </nav>
 
                 <div class="flex items-center gap-3">
                     @if (Route::has('login'))
                         @auth
-                            <a href="{{ url('/dashboard') }}" class="text-sm font-medium text-slate-700 hover:text-[#1861cf]">Dashboard</a>
+                            <a href="{{ url('/dashboard') }}" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition">
+                                Open Workspace <i class="fa-solid fa-arrow-right text-xs"></i>
+                            </a>
                         @else
-                            <a href="{{ route('login') }}" class="text-sm font-medium text-slate-700 hover:text-[#1861cf]">Log in</a>
+                            <a href="{{ route('login') }}" class="text-sm font-semibold text-slate-700 hover:text-blue-600 px-3 py-2 transition">Log in</a>
                             @if (Route::has('register'))
-                                <a href="{{ route('register') }}" class="inline-flex items-center rounded-full bg-[#f89f10] px-4 py-2 text-sm font-semibold text-[#022a65] shadow-sm hover:bg-[#f7a330] transition">Get Started</a>
+                                <a href="{{ route('register') }}" class="inline-flex items-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition">Get Started</a>
                             @endif
                         @endauth
                     @endif
                 </div>
             </div>
         </div>
-    </nav>
+    </header>
 
-    <main class="relative overflow-hidden">
-        <div class="absolute left-0 top-12 h-72 w-72 bg-[#1861cf]/20 decor-glow"></div>
-        <div class="absolute right-0 top-28 h-64 w-64 bg-[#17ac8e]/20 decor-glow"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24">
-            <div class="grid gap-12 lg:grid-cols-2 lg:items-center">
-                <div class="max-w-2xl">
-                    <div class="inline-flex items-center gap-2 rounded-full border border-[#1861cf]/20 bg-[#1861cf]/10 px-4 py-2 text-sm font-semibold text-[#1861cf]">
-                        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-[#17ac8e]"></span>
-                        Built for modern teams
+    {{-- Hero Section --}}
+    <section class="relative overflow-hidden st-hero-grid pt-16 pb-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid gap-12 lg:grid-cols-12 lg:items-center">
+                <div class="lg:col-span-6">
+                    <div class="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-700">
+                        <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                        Unified HR, Payroll, Projects &amp; Operations
                     </div>
 
-                    <h1 class="mt-8 text-5xl font-extrabold tracking-tight text-[#022a65] sm:text-6xl">Staffee brings attendance, tasks, projects, and communication together.</h1>
-                    <p class="mt-6 text-lg leading-8 text-slate-600">Streamline every part of your workforce workflow with a modern platform built for fast-growing teams. Get clear visibility, faster decisions, and stronger collaboration.</p>
+                    <h1 class="mt-6 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.1]">
+                        One workspace for your entire <span class="text-blue-600">workforce lifecycle.</span>
+                    </h1>
+                    <p class="mt-5 text-lg leading-relaxed text-slate-600">
+                        Staffee brings attendance, shifts, leave policies, full-run payroll, HR lifecycle workflows, project sprints, QA tracking, desktop monitoring, and team communication into a single unified platform.
+                    </p>
 
-                    <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-                        <a href="{{ route('register') }}" class="inline-flex items-center justify-center rounded-full px-8 py-3 text-base font-semibold btn-gold shadow-lg shadow-[#022a65]/10 hover:shadow-[#022a65]/20 transition">Start Free</a>
-                        <a href="#features" class="inline-flex items-center justify-center rounded-full border border-[#1861cf] bg-white px-8 py-3 text-base font-semibold text-[#1861cf] hover:bg-[#eff6ff] transition">Explore features</a>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        @auth
+                            <a href="{{ route('dashboard') }}" class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 hover:bg-blue-700 transition">
+                                Go to Dashboard
+                            </a>
+                        @else
+                            <a href="{{ route('register') }}" class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 hover:bg-blue-700 transition">
+                                Start Workspace
+                            </a>
+                            <a href="{{ route('login') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+                                Sign In
+                            </a>
+                        @endauth
+                        <a href="{{ route('jobs.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-600 transition">
+                            <i class="fa-solid fa-briefcase text-blue-600"></i> Browse Open Roles
+                        </a>
                     </div>
 
-                    <div class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                        <div class="rounded-3xl border border-slate-200 bg-white/90 px-4 py-5 text-center shadow-sm">
-                            <p class="text-2xl font-bold text-[#022a65]">99.9%</p>
-                            <p class="mt-1 text-sm text-slate-500">Uptime</p>
+                    <div class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                            <p class="text-2xl font-extrabold text-slate-900">18+</p>
+                            <p class="text-xs font-medium text-slate-500 mt-1">Integrated Modules</p>
                         </div>
-                        <div class="rounded-3xl border border-slate-200 bg-white/90 px-4 py-5 text-center shadow-sm">
-                            <p class="text-2xl font-bold text-[#022a65]">45%</p>
-                            <p class="mt-1 text-sm text-slate-500">Time saved</p>
+                        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                            <p class="text-2xl font-extrabold text-slate-900">RBAC</p>
+                            <p class="text-xs font-medium text-slate-500 mt-1">Permission Matrix</p>
                         </div>
-                        <div class="rounded-3xl border border-slate-200 bg-white/90 px-4 py-5 text-center shadow-sm">
-                            <p class="text-2xl font-bold text-[#022a65]">24/7</p>
-                            <p class="mt-1 text-sm text-slate-500">Support</p>
+                        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                            <p class="text-2xl font-extrabold text-slate-900">BCMath</p>
+                            <p class="text-xs font-medium text-slate-500 mt-1">Precision Payroll</p>
                         </div>
-                        <div class="rounded-3xl border border-slate-200 bg-white/90 px-4 py-5 text-center shadow-sm">
-                            <p class="text-2xl font-bold text-[#022a65]">4.8/5</p>
-                            <p class="mt-1 text-sm text-slate-500">Rating</p>
+                        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                            <p class="text-2xl font-extrabold text-slate-900">2FA + API</p>
+                            <p class="text-xs font-medium text-slate-500 mt-1">Enterprise Security</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="relative flex items-center justify-center">
-                    <div class="relative w-full max-w-xl overflow-hidden rounded-[2rem] border border-white/60 bg-white/95 p-8 shadow-[0_40px_100px_rgba(2,42,101,0.12)] backdrop-blur-xl">
-                        <div class="absolute -left-10 -top-10 h-28 w-28 rounded-full bg-[#1861cf]/15 blur-3xl"></div>
-                        <div class="absolute -right-10 bottom-10 h-28 w-28 rounded-full bg-[#17ac8e]/15 blur-3xl"></div>
-
-                        <div class="flex items-center justify-between">
+                {{-- Interactive Workspace Preview Card --}}
+                <div class="lg:col-span-6">
+                    <div class="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xl shadow-slate-900/10">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                             <div>
-                                <p class="text-sm font-semibold uppercase tracking-[0.25em] text-[#1861cf]">Staffee dashboard</p>
-                                <h2 class="mt-4 text-3xl font-semibold text-slate-900">Team activity at a glance</h2>
+                                <p class="text-xs font-bold uppercase tracking-widest text-blue-600">Live Operations Snapshot</p>
+                                <h2 class="mt-1 text-xl font-bold text-slate-900">Command Center Overview</h2>
                             </div>
-                            <div class="inline-flex h-12 w-12 items-center justify-center rounded-3xl bg-[#f89f10]/15 text-[#f89f10]">
-                                <i class="fa-solid fa-chart-simple text-lg"></i>
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                                <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span> Real-time
+                            </span>
+                        </div>
+
+                        <div class="mt-6 grid grid-cols-2 gap-3">
+                            <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                                <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                                    <span>Attendance Pulse</span>
+                                    <i class="fa-solid fa-location-dot text-blue-600"></i>
+                                </div>
+                                <p class="mt-2 text-2xl font-extrabold text-slate-900">Geofenced</p>
+                                <p class="mt-1 text-xs text-slate-500">Multi-punch &amp; break tracking</p>
+                            </div>
+                            <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                                <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                                    <span>Payroll Engine</span>
+                                    <i class="fa-solid fa-calculator text-emerald-600"></i>
+                                </div>
+                                <p class="mt-2 text-2xl font-extrabold text-slate-900">Automated</p>
+                                <p class="mt-1 text-xs text-slate-500">Slips, Loans, Tax &amp; Bank Export</p>
+                            </div>
+                            <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                                <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                                    <span>Delivery &amp; QA</span>
+                                    <i class="fa-solid fa-diagram-project text-indigo-600"></i>
+                                </div>
+                                <p class="mt-2 text-2xl font-extrabold text-slate-900">Sprints + Kanban</p>
+                                <p class="mt-1 text-xs text-slate-500">Milestones, Bugs, Test Cases, DSR</p>
+                            </div>
+                            <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                                <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                                    <span>People Lifecycle</span>
+                                    <i class="fa-solid fa-user-tie text-amber-600"></i>
+                                </div>
+                                <p class="mt-2 text-2xl font-extrabold text-slate-900">End-to-End</p>
+                                <p class="mt-1 text-xs text-slate-500">Hiring, Onboarding, Reviews, Exit</p>
                             </div>
                         </div>
 
-                        <div class="mt-8 grid gap-4">
-                            <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5">
-                                <div class="flex items-center justify-between text-sm text-slate-500">
-                                    <span>Attendance</span>
-                                    <span class="font-semibold text-[#022a65]">98%</span>
-                                </div>
-                                <div class="mt-4 h-2 rounded-full bg-[#e2e8f0]">
-                                    <div class="h-2 w-[98%] rounded-full bg-[#1861cf]"></div>
-                                </div>
-                            </div>
-                            <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5">
-                                <div class="flex items-center justify-between text-sm text-slate-500">
-                                    <span>Tasks completed</span>
-                                    <span class="font-semibold text-[#17ac8e]">72%</span>
-                                </div>
-                                <div class="mt-4 h-2 rounded-full bg-[#e2e8f0]">
-                                    <div class="h-2 w-[72%] rounded-full bg-[#17ac8e]"></div>
-                                </div>
-                            </div>
-                            <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5">
-                                <div class="flex items-center justify-between text-sm text-slate-500">
-                                    <span>Projects on track</span>
-                                    <span class="font-semibold text-[#f89f10]">84%</span>
-                                </div>
-                                <div class="mt-4 h-2 rounded-full bg-[#e2e8f0]">
-                                    <div class="h-2 w-[84%] rounded-full bg-[#f89f10]"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mt-8 flex items-center justify-between rounded-3xl bg-[#022a65] px-5 py-4 text-white">
+                        <div class="mt-6 rounded-2xl bg-slate-900 px-5 py-4 text-white flex items-center justify-between">
                             <div>
-                                <p class="text-sm text-[#c7d7ff]/90">Active teams</p>
-                                <p class="mt-1 text-2xl font-bold">1,250+</p>
+                                <p class="text-xs uppercase tracking-wider text-slate-400">Role-Aware Experience</p>
+                                <p class="mt-1 text-sm font-semibold">Dedicated Admin, Project Manager &amp; Staff ESS portals</p>
                             </div>
-                            <i class="fa-solid fa-users-line text-3xl"></i>
+                            <i class="fa-solid fa-layer-group text-2xl text-blue-400"></i>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </main>
+    </section>
 
     @php
-        $applicationModules = [
-            [
-                'title' => 'Dashboard',
-                'icon' => 'fa-chart-pie',
-                'accent' => 'bg-[#022a65]',
-                'iconWrap' => 'bg-[#022a65]',
-                'description' => 'Live visibility into daily operations, team movement, and what needs attention now.',
-                'items' => ['Live status', 'Team activity', 'Notifications'],
-            ],
-            [
-                'title' => 'Attendance',
-                'icon' => 'fa-clock',
-                'accent' => 'bg-[#1861cf]',
-                'iconWrap' => 'bg-[#1861cf]',
-                'description' => 'Keep check-ins reliable, resolve exceptions quickly, and maintain accurate attendance records.',
-                'items' => ['Check-in/out', 'Records', 'Admin override'],
-            ],
-            [
-                'title' => 'Projects & Tasks',
-                'icon' => 'fa-diagram-project',
-                'accent' => 'bg-[#17ac8e]',
-                'iconWrap' => 'bg-[#17ac8e]',
-                'description' => 'Coordinate project delivery with clear ownership, workflows, and shared project assets.',
-                'items' => ['Project management', 'Task assignment', 'Kanban', 'Documents'],
-            ],
-            [
-                'title' => 'Time Tracking',
-                'icon' => 'fa-stopwatch',
-                'accent' => 'bg-[#f89f10]',
-                'iconWrap' => 'bg-[#f89f10]',
-                'description' => 'Track effort with flexible timers, categories, and billable reporting across teams.',
-                'items' => ['Timer', 'Categories', 'Billable rates', 'Reports'],
-            ],
-            [
-                'title' => 'Leave Management',
-                'icon' => 'fa-calendar-check',
-                'accent' => 'bg-[#0f766e]',
-                'iconWrap' => 'bg-[#0f766e]',
-                'description' => 'Manage requests, balances, and policy-driven approvals without leaving the platform.',
-                'items' => ['Requests', 'Types', 'Policies', 'Balances', 'Calendar'],
-            ],
-            [
-                'title' => 'Shift Management',
-                'icon' => 'fa-business-time',
-                'accent' => 'bg-[#2563eb]',
-                'iconWrap' => 'bg-[#2563eb]',
-                'description' => 'Define shifts, plan assignments, and handle edge cases like holidays and exceptions.',
-                'items' => ['Definitions', 'Assignments', 'Exceptions', 'Holidays'],
-            ],
-            [
-                'title' => 'HR Management',
-                'icon' => 'fa-user-tie',
-                'accent' => 'bg-[#022a65]',
-                'iconWrap' => 'bg-white/15',
-                'description' => 'A high-control layer for employee lifecycle operations and sensitive people workflows.',
-                'items' => ['Profiles', 'Promotions', 'Resignations', 'Terminations'],
-                'featured' => true,
-                'surface' => 'bg-[#022a65] text-white border-[#022a65] shadow-[0_28px_80px_rgba(2,42,101,0.18)]',
-                'muted' => 'text-[#d7e9ff]',
-                'chip' => 'border-white/15 bg-white/10 text-white',
-            ],
-            [
-                'title' => 'Communication',
-                'icon' => 'fa-comments',
-                'accent' => 'bg-[#7c3aed]',
-                'iconWrap' => 'bg-[#7c3aed]',
-                'description' => 'Keep people aligned through direct messages, announcements, and built-in notifications.',
-                'items' => ['Chat', 'Mail', 'Notifications', 'Announcements'],
-            ],
-            [
-                'title' => 'QA Tools',
-                'icon' => 'fa-bug',
-                'accent' => 'bg-[#dc2626]',
-                'iconWrap' => 'bg-[#dc2626]',
-                'description' => 'Support delivery quality with bug tracking, test coverage, and daily status visibility.',
-                'items' => ['Bug tracking', 'Test cases', 'DSR'],
-            ],
-            [
-                'title' => 'Reports',
-                'icon' => 'fa-chart-line',
-                'accent' => 'bg-[#1d4ed8]',
-                'iconWrap' => 'bg-[#1d4ed8]',
-                'description' => 'Turn operational activity into usable insights across workforce and delivery metrics.',
-                'items' => ['Attendance', 'Projects', 'Bugs'],
-            ],
-            [
-                'title' => 'Admin & Settings',
-                'icon' => 'fa-shield-halved',
-                'accent' => 'bg-[#1861cf]',
-                'iconWrap' => 'bg-white/15',
-                'description' => 'Centralize administration, access control, and the configuration that governs the platform.',
-                'items' => ['Staff', 'Departments', 'Roles matrix', 'Permissions'],
-                'featured' => true,
-                'surface' => 'bg-[#1861cf] text-white border-[#1861cf] shadow-[0_28px_80px_rgba(24,97,207,0.18)]',
-                'muted' => 'text-[#dbeafe]',
-                'chip' => 'border-white/15 bg-white/10 text-white',
-            ],
+        $modules = [
+            ['cat'=>'operations','title'=>'Role-Aware Dashboard','icon'=>'fa-gauge-high','color'=>'bg-blue-600','desc'=>'Personalized command center with pending approval queues, company pulse, team status, attendance console, and live timers.','tags'=>['Pending Actions','Company Pulse','Team Today']],
+            ['cat'=>'operations','title'=>'Attendance & Geofencing','icon'=>'fa-clock','color'=>'bg-emerald-600','desc'=>'Multi-punch check-in/out with lunch/tea breaks, optional office geofence verification, regularisation requests, and admin overrides.','tags'=>['Break Punches','Geofence','Regularisation']],
+            ['cat'=>'operations','title'=>'Leave Management','icon'=>'fa-calendar-check','color'=>'bg-teal-600','desc'=>'Custom leave types, accrual policies, carry-forward, comp-off claims, approval delegations, clash warnings, and team calendars.','tags'=>['Accruals','Comp-Off','Delegations','Compliance']],
+            ['cat'=>'operations','title'=>'Shift Scheduling','icon'=>'fa-business-time','color'=>'bg-indigo-600','desc'=>'Shift definitions, employee assignments, holiday calendars, attendance exception resolution, and staff shift change requests.','tags'=>['Assignments','Exceptions','Holidays']],
+            ['cat'=>'hr','title'=>'HR Lifecycle & Profiles','icon'=>'fa-user-tie','color'=>'bg-slate-800','desc'=>'Full employee dossiers (education, experience, skills, docs, emergency contacts), promotions, transfers, warnings, resignations, and terminations.','tags'=>['Promotions','Transfers','Warnings','F&F Exit']],
+            ['cat'=>'hr','title'=>'Recruitment & Onboarding','icon'=>'fa-user-plus','color'=>'bg-violet-600','desc'=>'Public careers board, applicant pipeline tracking, one-click hire conversion, and automated onboarding checklists.','tags'=>['Careers Board','Applications','Checklists']],
+            ['cat'=>'hr','title'=>'Performance & Learning','icon'=>'fa-graduation-cap','color'=>'bg-amber-600','desc'=>'Structured review cycles with self-assessments & acknowledgements alongside a corporate LMS for course enrollments and certifications.','tags'=>['Review Cycles','Self-Assessment','LMS Courses']],
+            ['cat'=>'hr','title'=>'Assets, Docs & Suggestions','icon'=>'fa-laptop','color'=>'bg-cyan-600','desc'=>'Track hardware/equipment assignments and repairs, fulfill employee document requests, and manage an internal suggestions box.','tags'=>['Asset Tracking','Doc Requests','Suggestions']],
+            ['cat'=>'finance','title'=>'Payroll Engine','icon'=>'fa-sack-dollar','color'=>'bg-blue-700','desc'=>'Salary structures & revisions, automated monthly runs, PDF payslips, bank export, tax regimes, loans, benefit deductions, and tax declarations.','tags'=>['Payroll Runs','Bank Export','Loans & Tax']],
+            ['cat'=>'finance','title'=>'Expenses, Clients & Invoices','icon'=>'fa-file-invoice-dollar','color'=>'bg-emerald-700','desc'=>'Staff expense claims with receipt workflows, client registry, invoice generation, and payment tracking.','tags'=>['Expense Claims','Clients','Invoices']],
+            ['cat'=>'delivery','title'=>'Projects, Sprints & Workload','icon'=>'fa-diagram-project','color'=>'bg-sky-600','desc'=>'Project budgets vs actuals, milestones, sprints, Gantt timelines, team workload balancing, and shared project documents.','tags'=>['Sprints','Gantt Timeline','Budget vs Actual']],
+            ['cat'=>'delivery','title'=>'Tasks, Kanban & QA Tools','icon'=>'fa-bug','color'=>'bg-rose-600','desc'=>'Drag-and-drop Kanban board, task dependencies, bug tracking, test case suites, and Daily Status Reports (DSR).','tags'=>['Kanban','Bug Tracker','Test Cases','DSR']],
+            ['cat'=>'delivery','title'=>'Time Tracking & Billing','icon'=>'fa-stopwatch','color'=>'bg-orange-600','desc'=>'Live task/bug timers, manual time logs, billable categories & rates, approval queues, utilization, and revenue reports.','tags'=>['Live Timer','Billable Rates','Utilization']],
+            ['cat'=>'insights','title'=>'Desktop Monitoring','icon'=>'fa-desktop','color'=>'bg-purple-600','desc'=>'Desktop agent heartbeat & session tracking, app productivity rules, screenshot review gallery, idle alerts, and My Activity view.','tags'=>['Live Status','App Rules','Productivity']],
+            ['cat'=>'insights','title'=>'Workforce Analytics & Reports','icon'=>'fa-chart-line','color'=>'bg-blue-600','desc'=>'Workforce, attendance, leave, and turnover analytics plus downloadable CSV/email scheduled report subscriptions.','tags'=>['Turnover','Scheduled Email','CSV Exports']],
+            ['cat'=>'connect','title'=>'Chat, Mail & People Directory','icon'=>'fa-comments','color'=>'bg-indigo-700','desc'=>'Real-time direct messages, group channels with @mentions & secure attachments, internal mail, announcements, people directory, and org chart.','tags'=>['Group Channels','Internal Mail','Org Chart']],
+            ['cat'=>'connect','title'=>'ESS Portal & Security','icon'=>'fa-shield-halved','color'=>'bg-slate-900','desc'=>'Unified Employee Self-Service portal, TOTP 2FA, recovery codes, personal API v1 tokens, role permission matrix, CSV importer, and audit log.','tags'=>['ESS Portal','2FA & API v1','Audit Log']],
         ];
     @endphp
 
-    <section id="features" class="py-20 bg-slate-50">
+    {{-- Modules Explorer --}}
+    <section id="modules" class="py-20 bg-white border-y border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="mx-auto max-w-3xl text-center">
-                <p class="text-sm font-semibold uppercase tracking-[0.32em] text-[#1861cf]">Application overview</p>
-                <h2 class="mt-4 text-4xl font-extrabold tracking-tight text-[#022a65] sm:text-5xl">All 11 Staffee modules in one connected workspace.</h2>
-                <p class="mt-4 text-lg leading-8 text-slate-600">The platform spans day-to-day execution, team coordination, HR operations, and admin control. HR Management and Admin & Settings are intentionally highlighted to reflect their broader organizational scope.</p>
+            <div class="max-w-3xl mx-auto text-center">
+                <p class="text-xs font-bold uppercase tracking-[0.25em] text-blue-600">Complete Feature Suite</p>
+                <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Every operational module, built to work together.</h2>
+                <p class="mt-4 text-base text-slate-600">Filter by domain to explore how Staffee connects HR, Payroll, Delivery, Monitoring, and Self-Service.</p>
             </div>
 
-            <div class="mt-10 rounded-[2rem] border border-slate-200 bg-white/80 p-6 shadow-sm backdrop-blur-sm">
-                <div class="grid gap-4 md:grid-cols-3">
-                    <div class="rounded-[1.5rem] bg-slate-50 px-5 py-4">
-                        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Operational flow</p>
-                        <p class="mt-3 text-2xl font-bold text-[#022a65]">6 modules</p>
-                        <p class="mt-2 text-sm text-slate-600">Dashboard through Shift Management cover everyday workforce execution.</p>
-                    </div>
-                    <div class="rounded-[1.5rem] bg-slate-50 px-5 py-4">
-                        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Collaboration layer</p>
-                        <p class="mt-3 text-2xl font-bold text-[#022a65]">3 modules</p>
-                        <p class="mt-2 text-sm text-slate-600">Projects, communication, and QA tools keep delivery and feedback moving.</p>
-                    </div>
-                    <div class="rounded-[1.5rem] bg-slate-50 px-5 py-4">
-                        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Control center</p>
-                        <p class="mt-3 text-2xl font-bold text-[#022a65]">2 featured</p>
-                        <p class="mt-2 text-sm text-slate-600">HR Management and Admin & Settings stand out as platform-level oversight modules.</p>
-                    </div>
-                </div>
+            {{-- Category Filter Pills --}}
+            <div class="mt-8 flex flex-wrap justify-center gap-2" id="moduleFilterBar">
+                @foreach([
+                    'all' => 'All Modules',
+                    'operations' => 'Operations & Time',
+                    'hr' => 'HR & Talent',
+                    'finance' => 'Payroll & Finance',
+                    'delivery' => 'Projects & QA',
+                    'insights' => 'Monitoring & Analytics',
+                    'connect' => 'Connect & Security',
+                ] as $key => $label)
+                    <button type="button" data-filter="{{ $key }}"
+                            class="module-filter-btn rounded-full px-4 py-2 text-xs font-semibold border transition {{ $key === 'all' ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-blue-300' }}">
+                        {{ $label }}
+                    </button>
+                @endforeach
             </div>
 
-            <div class="mt-16 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-                @foreach ($applicationModules as $module)
-                    <article class="rounded-[2rem] border p-8 transition hover:-translate-y-1 hover:shadow-xl {{ $module['surface'] ?? 'border-slate-200 bg-white shadow-sm' }}">
-                        <div class="flex items-start justify-between gap-4">
-                            <div class="inline-flex h-14 w-14 items-center justify-center rounded-3xl text-white shadow-md {{ $module['iconWrap'] }}">
-                                <i class="fa-solid {{ $module['icon'] }} text-lg"></i>
-                            </div>
-                            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] {{ $module['chip'] ?? 'border border-slate-200 bg-slate-50 text-slate-500' }}">
-                                {{ !empty($module['featured']) ? 'Featured module' : 'Core module' }}
-                            </span>
-                        </div>
-
-                        <div class="mt-6">
-                            <div class="h-1.5 w-16 rounded-full {{ $module['accent'] }}"></div>
-                            <h3 class="mt-5 text-2xl font-semibold {{ !empty($module['featured']) ? 'text-white' : 'text-[#022a65]' }}">{{ $module['title'] }}</h3>
-                            <p class="mt-3 text-sm leading-6 {{ $module['muted'] ?? 'text-slate-600' }}">{{ $module['description'] }}</p>
-                        </div>
-
-                        <div class="mt-6 flex flex-wrap gap-2">
-                            @foreach ($module['items'] as $item)
-                                <span class="inline-flex items-center rounded-full border px-3 py-2 text-xs font-medium {{ $module['chip'] ?? 'border-slate-200 bg-slate-50 text-slate-700' }}">
-                                    {{ $item }}
-                                </span>
-                            @endforeach
-                        </div>
-                    </article>
+            <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3" id="moduleGrid">
+                @foreach($modules as $m)
+                <article class="module-card rounded-2xl border border-slate-200 bg-slate-50/60 p-6 hover:bg-white hover:shadow-lg hover:border-blue-200 transition" data-cat="{{ $m['cat'] }}">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-white {{ $m['color'] }} shadow-sm">
+                            <i class="fa-solid {{ $m['icon'] }}"></i>
+                        </span>
+                        <h3 class="text-lg font-bold text-slate-900">{{ $m['title'] }}</h3>
+                    </div>
+                    <p class="text-sm leading-relaxed text-slate-600">{{ $m['desc'] }}</p>
+                    <div class="mt-4 flex flex-wrap gap-1.5">
+                        @foreach($m['tags'] as $tag)
+                        <span class="rounded-md bg-white border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600">{{ $tag }}</span>
+                        @endforeach
+                    </div>
+                </article>
                 @endforeach
             </div>
         </div>
     </section>
 
-    <section class="relative py-20">
-        <div class="absolute inset-x-0 top-0 h-48 bg-gradient-to-r from-[#022a65]/20 via-transparent to-[#17ac8e]/20"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-            <div class="rounded-[2.5rem] bg-[#022a65] px-8 py-16 shadow-[0_40px_120px_rgba(2,42,101,0.18)] text-white">
-                <div class="grid gap-10 lg:grid-cols-2 lg:items-center">
+    {{-- Architecture CTA --}}
+    <section id="architecture" class="py-20 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-blue-900 p-8 sm:p-12 text-white shadow-xl">
+                <div class="grid gap-8 lg:grid-cols-2 lg:items-center">
                     <div>
-                        <p class="text-sm font-semibold uppercase tracking-[0.3em] text-[#a9c9ff]">Ready for a stronger team</p>
-                        <h2 class="mt-6 text-4xl font-extrabold leading-tight">Start managing your team with Staffee today.</h2>
-                        <p class="mt-6 max-w-xl text-base text-[#d7e9ff]">A complete workforce platform for attendance, tasks, projects, reports, and collaboration.</p>
-                        <div class="mt-10 flex flex-col gap-4 sm:flex-row">
-                            <a href="{{ route('register') }}" class="inline-flex items-center justify-center rounded-full bg-[#f89f10] px-8 py-4 text-base font-semibold text-[#022a65] shadow-lg shadow-[#f89f10]/30 hover:bg-[#f9a93d] transition">Start Free</a>
-                            <a href="{{ route('login') }}" class="inline-flex items-center justify-center rounded-full border border-white/30 bg-white/10 px-8 py-4 text-base font-semibold text-white hover:bg-white/20 transition">Log in</a>
+                        <p class="text-xs font-bold uppercase tracking-[0.25em] text-blue-300">Ready to run smarter</p>
+                        <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold leading-tight">Sign in to your organization workspace.</h2>
+                        <p class="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed">
+                            Access role-tailored dashboards, real-time messaging, automated payroll workflows, and employee self-service tools in seconds.
+                        </p>
+                        <div class="mt-7 flex flex-wrap gap-3">
+                            <a href="{{ route('login') }}" class="rounded-xl bg-white px-6 py-3 text-sm font-bold text-slate-900 hover:bg-blue-50 transition">Sign In Now</a>
+                            <a href="{{ route('jobs.index') }}" class="rounded-xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white hover:bg-white/20 transition">Explore Careers</a>
                         </div>
                     </div>
-                    <div class="grid gap-5 sm:grid-cols-2">
-                        <div class="rounded-[2rem] bg-white/10 p-6">
-                            <p class="text-sm uppercase tracking-[0.25em] text-[#d7e9ff]">Trusted Growth</p>
-                            <p class="mt-4 text-3xl font-bold">250+</p>
-                            <p class="mt-2 text-sm text-[#cde2ff]">companies onboarded</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="rounded-2xl bg-white/10 border border-white/10 p-5">
+                            <p class="text-xs uppercase tracking-wider text-blue-200">Permissions</p>
+                            <p class="mt-2 text-2xl font-bold">Role Matrix</p>
+                            <p class="mt-1 text-xs text-slate-300">Admin, PM &amp; Staff granular gates</p>
                         </div>
-                        <div class="rounded-[2rem] bg-white/10 p-6">
-                            <p class="text-sm uppercase tracking-[0.25em] text-[#d7e9ff]">Efficiency Boost</p>
-                            <p class="mt-4 text-3xl font-bold">+40%</p>
-                            <p class="mt-2 text-sm text-[#cde2ff]">workflow improvement</p>
+                        <div class="rounded-2xl bg-white/10 border border-white/10 p-5">
+                            <p class="text-xs uppercase tracking-wider text-blue-200">Automation</p>
+                            <p class="mt-2 text-2xl font-bold">7+ Jobs</p>
+                            <p class="mt-1 text-xs text-slate-300">Accruals, alerts, scheduled reports</p>
                         </div>
                     </div>
                 </div>
@@ -367,19 +278,39 @@
         </div>
     </section>
 
-    <footer class="bg-slate-950 text-slate-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-                <div class="flex items-center gap-3">
-                    <img src="{{ asset('assets/images/logo.png') }}" alt="Staffee logo" class="h-11 w-11 rounded-2xl border border-slate-800 bg-white/10 object-cover">
-                    <div>
-                        <p class="text-lg font-semibold text-white">Staffee</p>
-                        <p class="text-sm text-slate-500">Workforce made simple</p>
-                    </div>
-                </div>
-                <p class="text-sm text-slate-500">&copy; {{ date('Y') }} Staffee. All rights reserved.</p>
+    <footer class="bg-slate-950 text-slate-400 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <img src="{{ asset('assets/images/logo.png') }}" alt="Staffee" class="h-8 w-8 rounded-lg object-cover">
+                <span class="font-bold text-white">Staffee</span>
+                <span class="text-xs text-slate-500">Workforce Operating System</span>
+            </div>
+            <div class="flex items-center gap-6 text-xs">
+                <a href="{{ route('jobs.index') }}" class="hover:text-white transition">Careers</a>
+                <a href="{{ route('login') }}" class="hover:text-white transition">Sign In</a>
+                <span>&copy; {{ date('Y') }} Staffee</span>
             </div>
         </div>
     </footer>
+
+    <script>
+        document.querySelectorAll('.module-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const filter = btn.dataset.filter;
+                document.querySelectorAll('.module-filter-btn').forEach(b => {
+                    const active = b === btn;
+                    b.classList.toggle('bg-blue-600', active);
+                    b.classList.toggle('text-white', active);
+                    b.classList.toggle('border-blue-600', active);
+                    b.classList.toggle('bg-slate-50', !active);
+                    b.classList.toggle('text-slate-600', !active);
+                    b.classList.toggle('border-slate-200', !active);
+                });
+                document.querySelectorAll('.module-card').forEach(card => {
+                    card.style.display = (filter === 'all' || card.dataset.cat === filter) ? '' : 'none';
+                });
+            });
+        });
+    </script>
 </body>
 </html>

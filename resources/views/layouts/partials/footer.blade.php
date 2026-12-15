@@ -1,23 +1,14 @@
     <!-- begin::Staffee Footer -->
-    <footer class="footer-wrapper bg-body">
-      <div class="container">
-        <div class="row g-2">
-          <div class="col-lg-6 col-md-7 text-center text-md-start">
-            <p class="mb-0">© <span class="currentYear">2025</span> Staff Management. Proudly powered by <a href="javascript:void(0);">Staffee</a>.</p>
-          </div>
-          <div class="col-lg-6 col-md-5">
-            <ul class="d-flex list-inline mb-0 gap-3 flex-wrap justify-content-center justify-content-md-end">
-              <li>
-                <a class="text-body" href="#">Home</a>
-              </li>
-              <li>
-                <a class="text-body" href="#">Faq's</a>
-              </li>
-              <li>
-                <a class="text-body" href="#">Support</a>
-              </li>
-            </ul>
-          </div>
+    <footer class="footer-wrapper">
+      <div class="container-fluid px-lg-4">
+        <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-2">
+          <p class="mb-0">&copy; <span class="currentYear">{{ date('Y') }}</span> <strong>Staffee</strong>. Workforce Management Platform.</p>
+          <ul class="d-flex list-inline mb-0 gap-3 flex-wrap justify-content-center">
+            <li><a class="text-decoration-none text-muted" href="{{ route('dashboard') }}">Dashboard</a></li>
+            <li><a class="text-decoration-none text-muted" href="{{ route('staff.ess.index') }}">ESS Portal</a></li>
+            <li><a class="text-decoration-none text-muted" href="{{ route('people.directory') }}">People</a></li>
+            <li><a class="text-decoration-none text-muted" href="{{ route('jobs.index') }}">Careers</a></li>
+          </ul>
         </div>
       </div>
     </footer>

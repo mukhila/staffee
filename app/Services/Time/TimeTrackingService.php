@@ -30,7 +30,10 @@ class TimeTrackingService
         ?string $status = null,
         ?string $resolutionNotes = null,
     ): TimeTracker {
-        $entry = TimeTracker::forUser($user->id)->running()->firstOrFail();
+        $entry = TimeTracker::forUser($user->id)->running()->first();
+        if (!$entry) {
+            throw new \RuntimeException('No timer is currently running. Please refresh the page and try again.');
+        }
 
         $category    = $categoryId ? TimeCategory::find($categoryId) : null;
         $isBillable  = $category ? $category->is_billable : true;

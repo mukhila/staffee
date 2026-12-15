@@ -1,708 +1,416 @@
-<!-- begin::GXON Sidebar Menu -->
+<!-- begin::Staffee Sidebar Menu -->
+@php
+  $u = Auth::user();
+  $c = $navCounts ?? [];
+@endphp
 <aside class="app-menubar" id="appMenubar">
   <div class="app-navbar-brand">
-    <a class="navbar-brand-logo" href="{{ route('dashboard') }}">
-      <img src="{{ asset('assets/images/logo.png') }}" alt="Staffee logo" class="h-11 w-11 rounded-2xl border border-slate-200 object-cover shadow-sm">
-    </a>
-    <a class="navbar-brand-mini visible-light" href="{{ route('dashboard') }}">
-       <img src="{{ asset('assets/images/logo.png') }}" alt="Staffee logo" class="h-11 w-11 rounded-2xl border border-slate-200 object-cover shadow-sm">
-    </a>
-    <a class="navbar-brand-mini visible-dark" href="{{ route('dashboard') }}">
-      <img src="{{ asset('assets/images/logo.png') }}" alt="Staffee logo" class="h-11 w-11 rounded-2xl border border-slate-200 object-cover shadow-sm">
+    <a class="st-brand-link" href="{{ route('dashboard') }}">
+      <img src="{{ asset('assets/images/logo.png') }}" alt="Staffee logo" class="st-brand-logo">
+      <div class="st-brand-text min-w-0">
+        <div class="st-brand-title text-truncate">Staffee</div>
+        <div class="st-brand-sub text-truncate">Workforce OS</div>
+      </div>
     </a>
   </div>
+
   <nav class="app-navbar" data-simplebar>
-    <ul class="menubar">
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('dashboard') }}">
-          <i class="fi fi-rr-apps"></i>
-          <span class="menu-label">Dashboard</span>
-        </a>
-      </li>
+    {{-- Live Menu Filter --}}
+    <div class="st-sidebar-filter position-relative">
+      <i class="fi fi-rr-search position-absolute text-muted" style="left: 11px; top: 9px; font-size: 0.78rem;"></i>
+      <input type="search" id="stSidebarFilter" class="st-sidebar-filter-input" placeholder="Filter menu…" aria-label="Filter navigation menu">
+    </div>
 
-      @php $u = Auth::user(); @endphp
+    {{-- Top Overview Links --}}
+    <a class="st-nav-top-link" href="{{ route('dashboard') }}">
+      <i class="fi fi-rr-apps"></i>
+      <span class="st-nav-label">Dashboard</span>
+    </a>
+    <a class="st-nav-top-link" href="{{ route('staff.ess.index') }}">
+      <i class="fi fi-rr-home"></i>
+      <span class="st-nav-label">ESS Portal</span>
+    </a>
 
-      {{-- ── Staff Management ─────────────────────────────────────────── --}}
-      @if($u->hasAnyPermission(['view-staff', 'view-attendance', 'approve-leave', 'manage-attendance']))
-      <li class="menu-heading">
-        <span class="menu-label">Staff Management</span>
-      </li>
+    {{-- ── ADMIN & MANAGEMENT MODULES ──────────────────────────────────────── --}}
+    @if($u->isAdmin() || $u->hasAnyPermission(['view-staff', 'view-attendance', 'approve-leave', 'manage-attendance', 'view-projects', 'view-tasks', 'view-reports', 'view-monitoring', 'view-screenshots', 'manage-monitoring']))
+    <div class="st-nav-section-label">Administration</div>
 
-      @if($u->hasPermission('view-staff'))
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.staff.index') }}">
-          <i class="fi fi-rr-users"></i>
-          <span class="menu-label">Staff</span>
-        </a>
-      </li>
-      @endif
+    {{-- Staff, Leave & Attendance --}}
+    @if($u->hasAnyPermission(['view-staff', 'bulk-import-staff', 'view-attendance', 'approve-leave', 'manage-attendance']) || $u->isAdmin())
+    @php
+      $peopleBadge = ($c['pending_leaves'] ?? 0) + ($c['pending_regularizations'] ?? 0) + ($c['pending_comp_off'] ?? 0) + ($c['pending_exceptions'] ?? 0);
+    @endphp
+    <div class="st-nav-group" data-group-id="admin-people" data-default-open="false">
+      <button type="button" class="st-nav-group-btn" aria-expanded="false">
+        <span class="st-nav-icon"><i class="fi fi-rr-users"></i></span>
+        <span class="st-nav-label">Staff & Attendance</span>
+        @if($peopleBadge > 0)
+        <span class="st-nav-badge bg-warning-subtle text-warning tabular-nums">{{ $peopleBadge }}</span>
+        @endif
+        <i class="fi fi-rr-angle-small-right st-nav-chevron"></i>
+      </button>
+      <ul class="st-nav-sublist">
+        @if($u->hasPermission('view-staff'))
+        <li><a class="st-nav-link" href="{{ route('admin.staff.index') }}"><span class="st-nav-label">Staff Directory</span></a></li>
+        @endif
+        @if($u->hasPermission('bulk-import-staff'))
+        <li><a class="st-nav-link" href="{{ route('admin.staff.import') }}"><span class="st-nav-label">Bulk Import</span></a></li>
+        @endif
+        @if($u->isAdmin())
+        <li><a class="st-nav-link" href="{{ route('admin.departments.index') }}"><span class="st-nav-label">Departments</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.roles.index') }}"><span class="st-nav-label">Roles</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.roles.matrix') }}"><span class="st-nav-label">Permission Matrix</span></a></li>
+        @endif
+        @if($u->hasPermission('view-attendance'))
+        <li><a class="st-nav-link" href="{{ route('admin.attendances.index') }}"><span class="st-nav-label">Attendance Logs</span></a></li>
+        @endif
+        @if($u->hasPermission('manage-attendance'))
+        <li>
+          <a class="st-nav-link" href="{{ route('admin.attendances.regularizations.index') }}">
+            <span class="st-nav-label">Regularisations</span>
+            @if(($c['pending_regularizations'] ?? 0) > 0)<span class="st-nav-badge bg-warning text-dark">{{ $c['pending_regularizations'] }}</span>@endif
+          </a>
+        </li>
+        @endif
+        @if($u->hasPermission('approve-leave'))
+        <li>
+          <a class="st-nav-link" href="{{ route('admin.leaves.index') }}">
+            <span class="st-nav-label">Leave Requests</span>
+            @if(($c['pending_leaves'] ?? 0) > 0)<span class="st-nav-badge bg-warning text-dark">{{ $c['pending_leaves'] }}</span>@endif
+          </a>
+        </li>
+        <li><a class="st-nav-link" href="{{ route('admin.leaves.approvals') }}"><span class="st-nav-label">Leave Approvals</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.leaves.calendar') }}"><span class="st-nav-label">Leave Calendar</span></a></li>
+        <li>
+          <a class="st-nav-link" href="{{ route('admin.leaves.comp-off.index') }}">
+            <span class="st-nav-label">Comp-Off Claims</span>
+            @if(($c['pending_comp_off'] ?? 0) > 0)<span class="st-nav-badge bg-warning text-dark">{{ $c['pending_comp_off'] }}</span>@endif
+          </a>
+        </li>
+        <li><a class="st-nav-link" href="{{ route('admin.leaves.delegations.index') }}"><span class="st-nav-label">Approval Delegation</span></a></li>
+        @endif
+        @if($u->isAdmin())
+        <li><a class="st-nav-link" href="{{ route('admin.leaves.types.index') }}"><span class="st-nav-label">Leave Types</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.leaves.policies.index') }}"><span class="st-nav-label">Leave Policies</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.leaves.balances.index') }}"><span class="st-nav-label">Leave Balances</span></a></li>
+        <li>
+          <a class="st-nav-link" href="{{ route('admin.shifts.dashboard') }}">
+            <span class="st-nav-label">Shifts Dashboard</span>
+            @if(($c['pending_exceptions'] ?? 0) > 0)<span class="st-nav-badge bg-danger text-white">{{ $c['pending_exceptions'] }}</span>@endif
+          </a>
+        </li>
+        <li><a class="st-nav-link" href="{{ route('admin.shifts.index') }}"><span class="st-nav-label">Shift Definitions</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.shifts.assignments.index') }}"><span class="st-nav-label">Shift Assignments</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.shifts.exceptions.index') }}"><span class="st-nav-label">Shift Exceptions</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.shifts.change-requests.index') }}"><span class="st-nav-label">Shift Change Requests</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.shifts.holidays.index') }}"><span class="st-nav-label">Holidays</span></a></li>
+        @endif
+      </ul>
+    </div>
+    @endif
 
-      @if($u->hasPermission('bulk-import-staff'))
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.staff.import') }}">
-          <i class="fi fi-rr-file-upload"></i>
-          <span class="menu-label">Bulk Import</span>
-        </a>
-      </li>
-      @endif
+    {{-- HR Lifecycle & Talent --}}
+    @if($u->isAdmin())
+    @php
+      $hrBadge = ($c['pending_promotions'] ?? 0) + ($c['pending_resignations'] ?? 0) + ($c['active_terminations'] ?? 0) + ($c['pending_transfers'] ?? 0) + ($c['active_warnings'] ?? 0);
+    @endphp
+    <div class="st-nav-group" data-group-id="admin-hr" data-default-open="false">
+      <button type="button" class="st-nav-group-btn" aria-expanded="false">
+        <span class="st-nav-icon"><i class="fi fi-rr-people"></i></span>
+        <span class="st-nav-label">HR, Talent & Assets</span>
+        @if($hrBadge > 0)
+        <span class="st-nav-badge bg-info-subtle text-info tabular-nums">{{ $hrBadge }}</span>
+        @endif
+        <i class="fi fi-rr-angle-small-right st-nav-chevron"></i>
+      </button>
+      <ul class="st-nav-sublist">
+        <li><a class="st-nav-link" href="{{ route('admin.hr.dashboard') }}"><span class="st-nav-label">HR Dashboard</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.hr.employees.index') }}"><span class="st-nav-label">Employee Profiles</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.recruitment.postings.index') }}"><span class="st-nav-label">Recruitment</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.onboarding.index') }}"><span class="st-nav-label">Onboarding</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.learning.courses.index') }}"><span class="st-nav-label">Learning & Courses</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.performance.cycles.index') }}"><span class="st-nav-label">Performance Cycles</span></a></li>
+        <li>
+          <a class="st-nav-link" href="{{ route('admin.hr.promotions.index') }}">
+            <span class="st-nav-label">Promotions</span>
+            @if(($c['pending_promotions'] ?? 0) > 0)<span class="st-nav-badge bg-info text-white">{{ $c['pending_promotions'] }}</span>@endif
+          </a>
+        </li>
+        <li>
+          <a class="st-nav-link" href="{{ route('admin.hr.transfers.index') }}">
+            <span class="st-nav-label">Transfers</span>
+            @if(($c['pending_transfers'] ?? 0) > 0)<span class="st-nav-badge bg-warning text-dark">{{ $c['pending_transfers'] }}</span>@endif
+          </a>
+        </li>
+        <li>
+          <a class="st-nav-link" href="{{ route('admin.hr.warnings.index') }}">
+            <span class="st-nav-label">Warnings</span>
+            @if(($c['active_warnings'] ?? 0) > 0)<span class="st-nav-badge bg-danger text-white">{{ $c['active_warnings'] }}</span>@endif
+          </a>
+        </li>
+        <li>
+          <a class="st-nav-link" href="{{ route('admin.hr.resignations.index') }}">
+            <span class="st-nav-label">Resignations</span>
+            @if(($c['pending_resignations'] ?? 0) > 0)<span class="st-nav-badge bg-warning text-dark">{{ $c['pending_resignations'] }}</span>@endif
+          </a>
+        </li>
+        <li>
+          <a class="st-nav-link" href="{{ route('admin.hr.terminations.index') }}">
+            <span class="st-nav-label">Terminations</span>
+            @if(($c['active_terminations'] ?? 0) > 0)<span class="st-nav-badge bg-danger text-white">{{ $c['active_terminations'] }}</span>@endif
+          </a>
+        </li>
+        <li><a class="st-nav-link" href="{{ route('admin.assets.index') }}"><span class="st-nav-label">Assets & Equipment</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.document-requests.index') }}"><span class="st-nav-label">Document Requests</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.suggestions.index') }}"><span class="st-nav-label">Suggestions Box</span></a></li>
+      </ul>
+    </div>
+    @endif
 
-      @if($u->isAdmin())
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.departments.index') }}">
-          <i class="fi fi-rr-building"></i>
-          <span class="menu-label">Departments</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.roles.index') }}">
-          <i class="fi fi-rr-id-badge"></i>
-          <span class="menu-label">Roles</span>
-        </a>
-      </li>
-      @endif
+    {{-- Projects & Time Tracking --}}
+    @if($u->hasAnyPermission(['view-projects', 'view-tasks']) || $u->isAdmin())
+    <div class="st-nav-group" data-group-id="admin-projects" data-default-open="false">
+      <button type="button" class="st-nav-group-btn" aria-expanded="false">
+        <span class="st-nav-icon"><i class="fi fi-rr-briefcase"></i></span>
+        <span class="st-nav-label">Projects & Time</span>
+        @if(($c['pending_time_approvals'] ?? 0) > 0)
+        <span class="st-nav-badge bg-danger-subtle text-danger tabular-nums">{{ $c['pending_time_approvals'] }}</span>
+        @endif
+        <i class="fi fi-rr-angle-small-right st-nav-chevron"></i>
+      </button>
+      <ul class="st-nav-sublist">
+        @if($u->hasPermission('view-projects'))
+        <li><a class="st-nav-link" href="{{ route('admin.projects.index') }}"><span class="st-nav-label">Projects</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.projects.workload') }}"><span class="st-nav-label">Team Workload</span></a></li>
+        @endif
+        @if($u->hasPermission('view-tasks'))
+        <li><a class="st-nav-link" href="{{ route('admin.tasks.index') }}"><span class="st-nav-label">All Tasks</span></a></li>
+        @endif
+        @if($u->isAdmin())
+        <li><a class="st-nav-link" href="{{ route('admin.time.index') }}"><span class="st-nav-label">Time Logs</span></a></li>
+        <li>
+          <a class="st-nav-link" href="{{ route('admin.time-entries.approvals.index') }}">
+            <span class="st-nav-label">Time Approvals</span>
+            @if(($c['pending_time_approvals'] ?? 0) > 0)<span class="st-nav-badge bg-danger text-white">{{ $c['pending_time_approvals'] }}</span>@endif
+          </a>
+        </li>
+        <li><a class="st-nav-link" href="{{ route('admin.time.reports.index') }}"><span class="st-nav-label">Time Reports</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.time.categories.index') }}"><span class="st-nav-label">Time Categories</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.time.rates.index') }}"><span class="st-nav-label">Billable Rates</span></a></li>
+        @endif
+      </ul>
+    </div>
+    @endif
 
-      @if($u->hasPermission('approve-leave'))
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.leaves.index') }}">
-          <i class="fi fi-rr-calendar-exclamation"></i>
-          <span class="menu-label">Leave Requests</span>
-          @php $pendingLeaves = \App\Models\LeaveRequest::where('status','pending')->count(); @endphp
-          @if($pendingLeaves > 0)
-          <span class="badge bg-warning ms-auto">{{ $pendingLeaves }}</span>
-          @endif
-        </a>
-      </li>
-      @endif
+    {{-- Finance, Payroll, Clients & Billing --}}
+    @if($u->isAdmin())
+    @php $financeBadge = ($c['pending_adjustments'] ?? 0) + ($c['due_renewals'] ?? 0); @endphp
+    <div class="st-nav-group" data-group-id="admin-finance" data-default-open="false">
+      <button type="button" class="st-nav-group-btn" aria-expanded="false">
+        <span class="st-nav-icon"><i class="fi fi-rr-sack-dollar"></i></span>
+        <span class="st-nav-label">Payroll & Finance</span>
+        @if($financeBadge > 0)
+        <span class="st-nav-badge bg-warning-subtle text-warning tabular-nums">{{ $financeBadge }}</span>
+        @endif
+        <i class="fi fi-rr-angle-small-right st-nav-chevron"></i>
+      </button>
+      <ul class="st-nav-sublist">
+        <li><a class="st-nav-link" href="{{ route('admin.payroll.dashboard') }}"><span class="st-nav-label">Payroll Dashboard</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.payroll.runs.index') }}"><span class="st-nav-label">Payroll Runs</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.payroll.bank-export') }}"><span class="st-nav-label">Bank Export</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.payroll.salary-structures.index') }}"><span class="st-nav-label">Salary Structures</span></a></li>
+        <li>
+          <a class="st-nav-link" href="{{ route('admin.payroll.adjustments.index') }}">
+            <span class="st-nav-label">Adjustments</span>
+            @if(($c['pending_adjustments'] ?? 0) > 0)<span class="st-nav-badge bg-warning text-dark">{{ $c['pending_adjustments'] }}</span>@endif
+          </a>
+        </li>
+        <li><a class="st-nav-link" href="{{ route('admin.payroll.tax-regimes.index') }}"><span class="st-nav-label">Tax Regimes</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.payroll.loans.index') }}"><span class="st-nav-label">Employee Loans</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.payroll.benefit-deductions.index') }}"><span class="st-nav-label">Benefit Deductions</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.payroll.tax-declarations.index') }}"><span class="st-nav-label">Tax Declarations</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.expenses.index') }}"><span class="st-nav-label">Expense Claims</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.expense-categories.index') }}"><span class="st-nav-label">Expense Categories</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.clients.index') }}"><span class="st-nav-label">Clients</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.invoices.index') }}"><span class="st-nav-label">Invoices</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.invoices.monthly') }}"><span class="st-nav-label">Monthly Billing (DM)</span></a></li>
+        <li>
+          <a class="st-nav-link" href="{{ route('admin.renewals.index') }}">
+            <span class="st-nav-label">Domain &amp; Server Renewals</span>
+            @if(($c['due_renewals'] ?? 0) > 0)<span class="st-nav-badge bg-warning text-dark">{{ $c['due_renewals'] }}</span>@endif
+          </a>
+        </li>
+      </ul>
+    </div>
+    @endif
 
-      @if($u->hasPermission('view-attendance'))
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.attendances.index') }}">
-          <i class="fi fi-rr-calendar-clock"></i>
-          <span class="menu-label">Attendance</span>
-        </a>
-      </li>
-      @endif
+    {{-- Monitoring & Analytics --}}
+    @if($u->hasAnyPermission(['view-monitoring', 'view-screenshots', 'manage-monitoring', 'view-reports']))
+    <div class="st-nav-group" data-group-id="admin-monitoring" data-default-open="false">
+      <button type="button" class="st-nav-group-btn" aria-expanded="false">
+        <span class="st-nav-icon"><i class="fi fi-rr-chart-histogram"></i></span>
+        <span class="st-nav-label">Monitoring & Insights</span>
+        @if(($c['online_monitoring'] ?? 0) > 0)
+        <span class="st-nav-badge bg-success-subtle text-success tabular-nums">{{ $c['online_monitoring'] }}</span>
+        @endif
+        <i class="fi fi-rr-angle-small-right st-nav-chevron"></i>
+      </button>
+      <ul class="st-nav-sublist">
+        @if($u->hasPermission('view-monitoring'))
+        <li>
+          <a class="st-nav-link" href="{{ route('admin.monitoring.index') }}">
+            <span class="st-nav-label">Live Status</span>
+            @if(($c['online_monitoring'] ?? 0) > 0)<span class="st-nav-badge bg-success text-white">{{ $c['online_monitoring'] }}</span>@endif
+          </a>
+        </li>
+        @endif
+        @if($u->hasPermission('manage-monitoring'))
+        <li><a class="st-nav-link" href="{{ route('admin.monitoring.settings.index') }}"><span class="st-nav-label">Settings & Tokens</span></a></li>
+        @endif
+        @if($u->isAdmin())
+        <li><a class="st-nav-link" href="{{ route('admin.monitoring.app-rules.index') }}"><span class="st-nav-label">Productivity Rules</span></a></li>
+        @endif
+        @if($u->hasPermission('view-reports'))
+        <li><a class="st-nav-link" href="{{ route('admin.monitoring.reports.daily') }}"><span class="st-nav-label">Monitoring Reports</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.reports.index') }}"><span class="st-nav-label">Operations Reports</span></a></li>
+        @endif
+        @if($u->isAdmin())
+        <li><a class="st-nav-link" href="{{ route('admin.analytics.workforce') }}"><span class="st-nav-label">Workforce Analytics</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.analytics.attendance') }}"><span class="st-nav-label">Attendance Analytics</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.analytics.leaves') }}"><span class="st-nav-label">Leave Analytics</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.analytics.turnover') }}"><span class="st-nav-label">Turnover Analytics</span></a></li>
+        @endif
+      </ul>
+    </div>
+    @endif
 
-      @if($u->hasPermission('manage-attendance'))
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.attendances.regularizations.index') }}">
-          <i class="fi fi-rr-time-check"></i>
-          <span class="menu-label">Regularisation</span>
-          @php $pendingRegularizations = \App\Models\AttendanceRegularization::where('status','pending')->count(); @endphp
-          @if($pendingRegularizations > 0)
-          <span class="badge bg-warning ms-auto">{{ $pendingRegularizations }}</span>
-          @endif
-        </a>
-      </li>
-      @endif
+    {{-- System Settings --}}
+    @if($u->isAdmin())
+    <div class="st-nav-group" data-group-id="admin-system" data-default-open="false">
+      <button type="button" class="st-nav-group-btn" aria-expanded="false">
+        <span class="st-nav-icon"><i class="fi fi-rr-settings"></i></span>
+        <span class="st-nav-label">System & Security</span>
+        <i class="fi fi-rr-angle-small-right st-nav-chevron"></i>
+      </button>
+      <ul class="st-nav-sublist">
+        <li><a class="st-nav-link" href="{{ route('admin.settings.index') }}"><span class="st-nav-label">Company Settings</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.audit-logs.index') }}"><span class="st-nav-label">Audit Log</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('admin.imports.index') }}"><span class="st-nav-label">Import Data</span></a></li>
+      </ul>
+    </div>
+    @endif
+    @endif
 
-      @if($u->hasPermission('approve-leave'))
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.leaves.comp-off.index') }}">
-          <i class="fi fi-rr-calendar-plus"></i>
-          <span class="menu-label">Comp-Off Claims</span>
-          @php $pendingCompOff = \App\Models\Leave\CompOffCredit::where('status','pending')->count(); @endphp
-          @if($pendingCompOff > 0)
-          <span class="badge bg-warning ms-auto">{{ $pendingCompOff }}</span>
-          @endif
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.leaves.delegations.index') }}">
-          <i class="fi fi-rr-user-time"></i>
-          <span class="menu-label">Approval Delegation</span>
-        </a>
-      </li>
-      @endif
+    {{-- ── PERSONAL WORKSPACE (ALL USERS) ───────────────────────────────────── --}}
+    <div class="st-nav-section-label">My Workspace</div>
 
-      @if($u->isAdmin())
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.shifts.dashboard') }}">
-          <i class="fi fi-rr-time-half-past"></i>
-          <span class="menu-label">Shifts</span>
-          @php $pendingExceptions = \App\Models\Shift\AttendanceException::where('status','pending')->whereDate('date','>=',now()->subDays(7))->count(); @endphp
-          @if($pendingExceptions > 0)
-          <span class="badge bg-danger ms-auto">{{ $pendingExceptions }}</span>
-          @endif
-        </a>
-      </li>
-      @endif
-      @endif {{-- end Staff Management --}}
+    <div class="st-nav-group" data-group-id="my-work" data-default-open="true">
+      <button type="button" class="st-nav-group-btn" aria-expanded="true">
+        <span class="st-nav-icon"><i class="fi fi-rr-list-check"></i></span>
+        <span class="st-nav-label">My Work & QA</span>
+        <i class="fi fi-rr-angle-small-right st-nav-chevron"></i>
+      </button>
+      <ul class="st-nav-sublist">
+        <li><a class="st-nav-link" href="{{ route('staff.tasks.index') }}"><span class="st-nav-label">My Tasks</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('kanban.index') }}"><span class="st-nav-label">Kanban Board</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.bugs.index') }}"><span class="st-nav-label">Bugs</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.test-cases.index') }}"><span class="st-nav-label">Test Cases</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.daily-status-reports.index') }}"><span class="st-nav-label">Daily Status Report</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.performance.index') }}"><span class="st-nav-label">Performance Review</span></a></li>
+      </ul>
+    </div>
 
-      {{-- ── HR Management ───────────────────────────────────────────────── --}}
-      @if($u->isAdmin())
-      <li class="menu-heading">
-        <span class="menu-label">HR Management</span>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.hr.dashboard') }}">
-          <i class="fi fi-rr-people"></i>
-          <span class="menu-label">HR Dashboard</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.hr.employees.index') }}">
-          <i class="fi fi-rr-id-card-clip-alt"></i>
-          <span class="menu-label">Employees</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.hr.promotions.index') }}">
-          <i class="fi fi-rr-arrow-up"></i>
-          <span class="menu-label">Promotions</span>
-          @php $pendingPromotions = \App\Models\HR\PromotionRequest::whereIn('status',['pending_manager','manager_approved','hr_approved'])->count(); @endphp
-          @if($pendingPromotions > 0)
-          <span class="badge bg-info ms-auto">{{ $pendingPromotions }}</span>
-          @endif
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.hr.resignations.index') }}">
-          <i class="fi fi-rr-file-invoice"></i>
-          <span class="menu-label">Resignations</span>
-          @php $pendingResignations = \App\Models\HR\ResignationRequest::whereIn('status',['manager_reviewing','manager_accepted'])->count(); @endphp
-          @if($pendingResignations > 0)
-          <span class="badge bg-warning ms-auto">{{ $pendingResignations }}</span>
-          @endif
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.hr.terminations.index') }}">
-          <i class="fi fi-rr-user-minus"></i>
-          <span class="menu-label">Terminations</span>
-          @php $activeTerminations = \App\Models\HR\TerminationRequest::whereNotIn('status',['completed','cancelled'])->count(); @endphp
-          @if($activeTerminations > 0)
-          <span class="badge bg-danger ms-auto">{{ $activeTerminations }}</span>
-          @endif
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.hr.transfers.index') }}">
-          <i class="fi fi-rr-arrows-alt-h"></i>
-          <span class="menu-label">Transfers</span>
-          @php $pendingTransfers = \App\Models\HR\TransferRequest::where('status','pending')->count(); @endphp
-          @if($pendingTransfers > 0)
-          <span class="badge bg-warning ms-auto">{{ $pendingTransfers }}</span>
-          @endif
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.hr.warnings.index') }}">
-          <i class="fi fi-rr-triangle-warning"></i>
-          <span class="menu-label">Warnings</span>
-          @php $activeWarnings = \App\Models\HR\WarningRecord::whereNull('resolved_at')->count(); @endphp
-          @if($activeWarnings > 0)
-          <span class="badge bg-danger ms-auto">{{ $activeWarnings }}</span>
-          @endif
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.recruitment.postings.index') }}">
-          <i class="fi fi-rr-user-add"></i>
-          <span class="menu-label">Recruitment</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.onboarding.index') }}">
-          <i class="fi fi-rr-user-check"></i>
-          <span class="menu-label">Onboarding</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.assets.index') }}">
-          <i class="fi fi-rr-laptop"></i>
-          <span class="menu-label">Assets</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.document-requests.index') }}">
-          <i class="fi fi-rr-file-copy"></i>
-          <span class="menu-label">Document Requests</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.suggestions.index') }}">
-          <i class="fi fi-rr-comment-dots"></i>
-          <span class="menu-label">Suggestions</span>
-        </a>
-      </li>
-      @endif {{-- end HR Management --}}
+    <div class="st-nav-group" data-group-id="my-time" data-default-open="false">
+      <button type="button" class="st-nav-group-btn" aria-expanded="false">
+        <span class="st-nav-icon"><i class="fi fi-rr-clock"></i></span>
+        <span class="st-nav-label">Time & Attendance</span>
+        <i class="fi fi-rr-angle-small-right st-nav-chevron"></i>
+      </button>
+      <ul class="st-nav-sublist">
+        <li><a class="st-nav-link" href="{{ route('staff.time-log.index') }}"><span class="st-nav-label">My Time Log</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.my-activity.index') }}"><span class="st-nav-label">My Activity</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.attendance.index') }}"><span class="st-nav-label">My Attendance</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.attendance.regularizations.index') }}"><span class="st-nav-label">Regularisation</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.comp-off.index') }}"><span class="st-nav-label">Comp-Off</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.shifts.index') }}"><span class="st-nav-label">My Shift</span></a></li>
+      </ul>
+    </div>
 
-      {{-- ── Learning ─────────────────────────────────────────────────────── --}}
-      @if($u->isAdmin())
-      <li class="menu-heading"><span class="menu-label">Learning</span></li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.learning.courses.index') }}">
-          <i class="fi fi-rr-graduation-cap"></i>
-          <span class="menu-label">Courses</span>
-        </a>
-      </li>
-      @endif
+    <div class="st-nav-group" data-group-id="my-hr" data-default-open="false">
+      <button type="button" class="st-nav-group-btn" aria-expanded="false">
+        <span class="st-nav-icon"><i class="fi fi-rr-calendar-minus"></i></span>
+        <span class="st-nav-label">Leave, Assets & Growth</span>
+        <i class="fi fi-rr-angle-small-right st-nav-chevron"></i>
+      </button>
+      <ul class="st-nav-sublist">
+        <li><a class="st-nav-link" href="{{ route('staff.leaves.index') }}"><span class="st-nav-label">My Leaves</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.leaves.team-calendar') }}"><span class="st-nav-label">Team Calendar</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.assets.index') }}"><span class="st-nav-label">My Assets</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.learning.index') }}"><span class="st-nav-label">Learning</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.profile.index') }}"><span class="st-nav-label">My Profile</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.document-requests.index') }}"><span class="st-nav-label">Document Requests</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.suggestions.index') }}"><span class="st-nav-label">Suggestions</span></a></li>
+      </ul>
+    </div>
 
-      {{-- ── Performance Management ─────────────────────────────────────── --}}
-      @if($u->isAdmin())
-      <li class="menu-heading">
-        <span class="menu-label">Performance</span>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.performance.cycles.index') }}">
-          <i class="fi fi-rr-star"></i>
-          <span class="menu-label">Review Cycles</span>
-        </a>
-      </li>
-      @endif
+    <div class="st-nav-group" data-group-id="my-finance" data-default-open="false">
+      <button type="button" class="st-nav-group-btn" aria-expanded="false">
+        <span class="st-nav-icon"><i class="fi fi-rr-money"></i></span>
+        <span class="st-nav-label">My Finance</span>
+        <i class="fi fi-rr-angle-small-right st-nav-chevron"></i>
+      </button>
+      <ul class="st-nav-sublist">
+        <li><a class="st-nav-link" href="{{ route('staff.payslips.index') }}"><span class="st-nav-label">My Payslips</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.expenses.index') }}"><span class="st-nav-label">Expense Claims</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('staff.tax-declarations.index') }}"><span class="st-nav-label">Tax Declarations</span></a></li>
+      </ul>
+    </div>
 
-      {{-- ── Project Management ──────────────────────────────────────────── --}}
-      @if($u->hasAnyPermission(['view-projects', 'view-tasks']))
-      <li class="menu-heading">
-        <span class="menu-label">Project Management</span>
-      </li>
-      @if($u->hasPermission('view-projects'))
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.projects.index') }}">
-          <i class="fi fi-rr-briefcase"></i>
-          <span class="menu-label">Projects</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.projects.workload') }}">
-          <i class="fi fi-rr-users-alt"></i>
-          <span class="menu-label">Team Workload</span>
-        </a>
-      </li>
-      @endif
-      @if($u->hasPermission('view-tasks'))
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.tasks.index') }}">
-          <i class="fi fi-rr-list-check"></i>
-          <span class="menu-label">All Tasks</span>
-        </a>
-      </li>
-      @endif
-      @endif {{-- end Project Management --}}
+    {{-- ── COMMUNICATION & DIRECTORY ────────────────────────────────────────── --}}
+    <div class="st-nav-section-label">Connect</div>
 
-      {{-- ── Finance ─────────────────────────────────────────────────────── --}}
-      @if($u->isAdmin())
-      <li class="menu-heading">
-        <span class="menu-label">Finance</span>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.payroll.dashboard') }}">
-          <i class="fi fi-rr-chart-pie-alt"></i>
-          <span class="menu-label">Payroll Dashboard</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.payroll.runs.index') }}">
-          <i class="fi fi-rr-payroll"></i>
-          <span class="menu-label">Payroll Runs</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.payroll.bank-export') }}">
-          <i class="fi fi-rr-bank"></i>
-          <span class="menu-label">Bank Export</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.payroll.salary-structures.index') }}">
-          <i class="fi fi-rr-sack-dollar"></i>
-          <span class="menu-label">Salary Structures</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.payroll.adjustments.index') }}">
-          <i class="fi fi-rr-exchange"></i>
-          <span class="menu-label">Adjustments</span>
-          @php $pendingAdj = \App\Models\Payroll\PayrollAdjustment::where('status','pending')->count(); @endphp
-          @if($pendingAdj > 0)
-          <span class="badge bg-warning ms-auto">{{ $pendingAdj }}</span>
-          @endif
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.payroll.tax-regimes.index') }}">
-          <i class="fi fi-rr-receipt"></i>
-          <span class="menu-label">Tax Regimes</span>
-        </a>
-      </li>
-      @if($u->isAdmin())
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.payroll.loans.index') }}">
-          <i class="fi fi-rr-money-bill-wave"></i>
-          <span class="menu-label">Employee Loans</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.payroll.benefit-deductions.index') }}">
-          <i class="fi fi-rr-shield-check"></i>
-          <span class="menu-label">Benefit Deductions</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.payroll.tax-declarations.index') }}">
-          <i class="fi fi-rr-file-invoice"></i>
-          <span class="menu-label">Tax Declarations</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.expenses.index') }}">
-          <i class="fi fi-rr-receipt"></i>
-          <span class="menu-label">Expenses</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.clients.index') }}">
-          <i class="fi fi-rr-users"></i>
-          <span class="menu-label">Clients</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.invoices.index') }}">
-          <i class="fi fi-rr-file-invoice"></i>
-          <span class="menu-label">Invoices</span>
-        </a>
-      </li>
-      @endif
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.time-entries.approvals.index') }}">
-          <i class="fi fi-rr-time-check"></i>
-          <span class="menu-label">Time Approvals</span>
-          @php $pendingTimeApprovals = \App\Models\TimeTracker::where('approval_status','pending')->count(); @endphp
-          @if($pendingTimeApprovals > 0)
-          <span class="badge bg-danger ms-auto">{{ $pendingTimeApprovals }}</span>
-          @endif
-        </a>
-      </li>
-
-      <li class="menu-heading">
-        <span class="menu-label">Time Tracking</span>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.time.index') }}">
-          <i class="fi fi-rr-clock"></i>
-          <span class="menu-label">Time Logs</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.time.reports.index') }}">
-          <i class="fi fi-rr-chart-line-up"></i>
-          <span class="menu-label">Time Reports</span>
-        </a>
-      </li>
-
-      <li class="menu-heading">
-        <span class="menu-label">Communication</span>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.announcements.index') }}">
-          <i class="fi fi-rr-megaphone"></i>
-          <span class="menu-label">Announcements</span>
-        </a>
-      </li>
-      @endif {{-- end Finance / Admin sections --}}
-
-      {{-- ── Analytics ───────────────────────────────────────────────────── --}}
-      @if($u->hasPermission('view-reports'))
-      <li class="menu-heading">
-        <span class="menu-label">Analytics</span>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.reports.index') }}">
-          <i class="fi fi-rr-chart-histogram"></i>
-          <span class="menu-label">Reports</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.analytics.workforce') }}">
-          <i class="fi fi-rr-chart-histogram"></i>
-          <span class="menu-label">Workforce Analytics</span>
-        </a>
-      </li>
-      @endif
-
-      {{-- ── Monitoring ──────────────────────────────────────────────────── --}}
-      @if($u->hasAnyPermission(['view-monitoring', 'view-screenshots', 'manage-monitoring']))
-      <li class="menu-heading">
-        <span class="menu-label">Monitoring</span>
-      </li>
-      @if($u->hasPermission('view-monitoring'))
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.monitoring.index') }}">
-          <i class="fi fi-rr-desktop"></i>
-          <span class="menu-label">Live Status</span>
-          @php
-            $onlineCount = \App\Models\Monitoring\MonitoringSession::where('status','active')
-              ->where('last_heartbeat_at','>=',now()->subMinutes(3))->count();
-          @endphp
-          @if($onlineCount > 0)
-          <span class="badge bg-success ms-auto">{{ $onlineCount }}</span>
-          @endif
-        </a>
-      </li>
-      @endif
-      @if($u->hasPermission('manage-monitoring'))
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.monitoring.settings.index') }}">
-          <i class="fi fi-rr-shield-check"></i>
-          <span class="menu-label">Settings & Tokens</span>
-        </a>
-      </li>
-      @endif
-      @if($u->isAdmin())
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.monitoring.app-rules.index') }}">
-          <i class="fi fi-rr-apps-sort"></i>
-          <span class="menu-label">Productivity Rules</span>
-        </a>
-      </li>
-      @endif
-      @if($u->hasPermission('view-reports'))
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.monitoring.reports.daily') }}">
-          <i class="fi fi-rr-chart-line-up"></i>
-          <span class="menu-label">Monitoring Reports</span>
-        </a>
-      </li>
-      @endif
-      @endif {{-- end Monitoring --}}
-
-      {{-- ── Settings ────────────────────────────────────────────────────── --}}
-      @if($u->isAdmin())
-      <li class="menu-heading">
-        <span class="menu-label">Settings</span>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.settings.index') }}">
-          <i class="fi fi-rr-settings"></i>
-          <span class="menu-label">Company Settings</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.audit-logs.index') }}">
-          <i class="fi fi-rr-time-past"></i>
-          <span class="menu-label">Audit Log</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('admin.imports.index') }}">
-          <i class="fi fi-rr-file-import"></i>
-          <span class="menu-label">Import Data</span>
-        </a>
-      </li>
-      @endif
-
-      {{-- ── Work (all authenticated users) ─────────────────────────────── --}}
-      <li class="menu-heading">
-        <span class="menu-label">Work</span>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.performance.index') }}">
-          <i class="fi fi-rr-star"></i>
-          <span class="menu-label">Performance</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.tasks.index') }}">
-          <i class="fi fi-rr-list-check"></i>
-          <span class="menu-label">My Tasks</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('kanban.index') }}">
-          <i class="fi fi-rr-layout-fluid"></i>
-          <span class="menu-label">Kanban Board</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.test-cases.index') }}">
-          <i class="fi fi-rr-test-tube"></i>
-          <span class="menu-label">Test Cases</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.bugs.index') }}">
-          <i class="fi fi-rr-bug"></i>
-          <span class="menu-label">Bugs</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.daily-status-reports.index') }}">
-          <i class="fi fi-rr-document"></i>
-          <span class="menu-label">DSR</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.leaves.index') }}">
-          <i class="fi fi-rr-calendar-minus"></i>
-          <span class="menu-label">My Leaves</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.leaves.team-calendar') }}">
-          <i class="fi fi-rr-calendar-users"></i>
-          <span class="menu-label">Team Calendar</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.attendance.index') }}">
-          <i class="fi fi-rr-calendar-clock"></i>
-          <span class="menu-label">My Attendance</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.my-activity.index') }}">
-          <i class="fi fi-rr-chart-pie-alt"></i>
-          <span class="menu-label">My Activity</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.attendance.regularizations.index') }}">
-          <i class="fi fi-rr-time-check"></i>
-          <span class="menu-label">Regularisation</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.comp-off.index') }}">
-          <i class="fi fi-rr-calendar-plus"></i>
-          <span class="menu-label">Comp-Off</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.time-log.index') }}">
-          <i class="fi fi-rr-clock"></i>
-          <span class="menu-label">My Time Log</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.shifts.index') }}">
-          <i class="fi fi-rr-time-half-past"></i>
-          <span class="menu-label">My Shift</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.assets.index') }}">
-          <i class="fi fi-rr-laptop"></i>
-          <span class="menu-label">My Assets</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.learning.index') }}">
-          <i class="fi fi-rr-graduation-cap"></i>
-          <span class="menu-label">Learning</span>
-        </a>
-      </li>
-
-      <li class="menu-heading">
-        <span class="menu-label">Finance</span>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.payslips.index') }}">
-          <i class="fi fi-rr-money"></i>
-          <span class="menu-label">My Payslips</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.expenses.index') }}">
-          <i class="fi fi-rr-receipt"></i>
-          <span class="menu-label">Expense Claims</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.tax-declarations.index') }}">
-          <i class="fi fi-rr-file-invoice"></i>
-          <span class="menu-label">Tax Declarations</span>
-        </a>
-      </li>
-
-      <li class="menu-heading">
-        <span class="menu-label">Communication</span>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('chat.index') }}">
-          <i class="fi fi-rr-comment-alt"></i>
-          <span class="menu-label">Direct Messages</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('chat.channels.index') }}">
-          <i class="fi fi-rr-comments"></i>
-          <span class="menu-label">Group Channels</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('chat.search') }}">
-          <i class="fi fi-rr-search"></i>
-          <span class="menu-label">Search Messages</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('people.directory') }}">
-          <i class="fi fi-rr-users"></i>
-          <span class="menu-label">People</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('people.org-chart') }}">
-          <i class="fi fi-rr-sitemap"></i>
-          <span class="menu-label">Org Chart</span>
-        </a>
-      </li>
-      @if(app(\App\Services\Reports\ReportService::class)->availableTo($u))
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('reports.scheduled.index') }}">
-          <i class="fi fi-rr-envelope-open-text"></i>
-          <span class="menu-label">Reports by Email</span>
-        </a>
-      </li>
-      @endif
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('mail.index') }}">
-          <i class="fi fi-rr-envelope"></i>
-          <span class="menu-label">Mail</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('mail.drafts') }}">
-          <i class="fi fi-rr-save"></i>
-          <span class="menu-label">Drafts</span>
-        </a>
-      </li>
-
-      <li class="menu-heading">
-        <span class="menu-label">My Account</span>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.profile.index') }}">
-          <i class="fi fi-rr-id-card-clip-alt"></i>
-          <span class="menu-label">My Profile</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.ess.index') }}">
-          <i class="fi fi-rr-home"></i>
-          <span class="menu-label">ESS Portal</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.document-requests.index') }}">
-          <i class="fi fi-rr-file-copy"></i>
-          <span class="menu-label">Document Requests</span>
-        </a>
-      </li>
-      <li class="menu-item">
-        <a class="menu-link" href="{{ route('staff.suggestions.index') }}">
-          <i class="fi fi-rr-comment-dots"></i>
-          <span class="menu-label">Suggestions</span>
-        </a>
-      </li>
-    </ul>
+    <div class="st-nav-group" data-group-id="connect" data-default-open="false">
+      <button type="button" class="st-nav-group-btn" aria-expanded="false">
+        <span class="st-nav-icon"><i class="fi fi-rr-comments"></i></span>
+        <span class="st-nav-label">Communication & People</span>
+        @if(($c['unread_chat'] ?? 0) + ($c['unread_mail'] ?? 0) > 0)
+        <span class="st-nav-badge bg-primary-subtle text-primary tabular-nums">{{ ($c['unread_chat'] ?? 0) + ($c['unread_mail'] ?? 0) }}</span>
+        @endif
+        <i class="fi fi-rr-angle-small-right st-nav-chevron"></i>
+      </button>
+      <ul class="st-nav-sublist">
+        @if($u->isAdmin())
+        <li><a class="st-nav-link" href="{{ route('admin.announcements.index') }}"><span class="st-nav-label">Announcements</span></a></li>
+        @endif
+        <li>
+          <a class="st-nav-link" href="{{ route('chat.index') }}">
+            <span class="st-nav-label">Direct Messages</span>
+            @if(($c['unread_chat'] ?? 0) > 0)<span class="st-nav-badge bg-success text-white">{{ $c['unread_chat'] }}</span>@endif
+          </a>
+        </li>
+        <li><a class="st-nav-link" href="{{ route('chat.channels.index') }}"><span class="st-nav-label">Group Channels</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('chat.search') }}"><span class="st-nav-label">Search Messages</span></a></li>
+        <li>
+          <a class="st-nav-link" href="{{ route('mail.index') }}">
+            <span class="st-nav-label">Internal Mail</span>
+            @if(($c['unread_mail'] ?? 0) > 0)<span class="st-nav-badge bg-info text-white">{{ $c['unread_mail'] }}</span>@endif
+          </a>
+        </li>
+        <li><a class="st-nav-link" href="{{ route('people.directory') }}"><span class="st-nav-label">People Directory</span></a></li>
+        <li><a class="st-nav-link" href="{{ route('people.org-chart') }}"><span class="st-nav-label">Org Chart</span></a></li>
+        @if($canScheduledReports ?? false)
+        <li><a class="st-nav-link" href="{{ route('reports.scheduled.index') }}"><span class="st-nav-label">Reports by Email</span></a></li>
+        @endif
+        <li><a class="st-nav-link" href="{{ route('jobs.index') }}"><span class="st-nav-label">Careers Board</span></a></li>
+      </ul>
+    </div>
   </nav>
+
   <div class="app-footer">
-    <a href="#" class="btn btn-outline-light waves-effect btn-shadow btn-app-nav w-100">
-      <i class="fi fi-rs-interrogation text-primary"></i>
-      <span class="nav-text">Help and Support</span>
+    <a href="{{ route('profile.security') }}" class="btn btn-outline-secondary btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
+      <i class="fi fi-rr-shield-check text-primary"></i>
+      <span class="st-sidebar-footer-text">Security & Account</span>
     </a>
   </div>
 </aside>
-<!-- end::GXON Sidebar Menu -->
+<!-- end::Staffee Sidebar Menu -->

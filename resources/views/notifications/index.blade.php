@@ -27,12 +27,17 @@
                                 @elseif($notification->type === 'leave_approved') bg-success
                                 @elseif($notification->type === 'leave_rejected') bg-danger
                                 @elseif($notification->type === 'leave_request') bg-warning
+                                @elseif(in_array($notification->type, ['domain_renewal', 'domain_registration', 'server_renewal'])) bg-warning
+                                @elseif($notification->type === 'monthly_invoice_generated') bg-primary
                                 @else bg-secondary @endif
                                 text-white">
                                 <i class="fi
                                     @if($notification->type === 'task_assigned') fi-rr-list-check
                                     @elseif($notification->type === 'bug_assigned') fi-rr-bug
                                     @elseif(str_contains($notification->type, 'leave')) fi-rr-calendar
+                                    @elseif(in_array($notification->type, ['domain_renewal', 'domain_registration'])) fi-rr-globe
+                                    @elseif($notification->type === 'server_renewal') fi-rr-server
+                                    @elseif($notification->type === 'monthly_invoice_generated') fi-rr-file-invoice
                                     @else fi-rr-bell @endif"></i>
                             </div>
                             <div class="flex-grow-1">

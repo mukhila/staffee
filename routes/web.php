@@ -492,16 +492,30 @@ Route::middleware('auth')->group(function () {
                 Route::post('/{claim}/pay', [\App\Http\Controllers\Admin\Expense\ExpenseController::class, 'markPaid'])->name('pay');
             });
 
-            // Clients & invoices (admin)
+            // Clients, invoices & monthly billing (admin)
             Route::resource('clients', \App\Http\Controllers\Admin\Client\ClientController::class);
             Route::prefix('invoices')->name('invoices.')->group(function () {
                 Route::get('/', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'index'])->name('index');
+                Route::get('/monthly', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'monthly'])->name('monthly');
+                Route::post('/monthly/generate', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'generateMonthly'])->name('monthly.generate');
                 Route::get('/create', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'create'])->name('create');
                 Route::post('/', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'store'])->name('store');
                 Route::get('/{invoice}', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'show'])->name('show');
                 Route::post('/{invoice}/send', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'send'])->name('send');
                 Route::post('/{invoice}/payment', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'recordPayment'])->name('payment');
                 Route::post('/{invoice}/cancel', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'cancel'])->name('cancel');
+            });
+
+            // Domain Renewal, Domain Registration & Server Renewal alerts (admin)
+            Route::prefix('renewals')->name('renewals.')->group(function () {
+                Route::get('/', [\App\Http\Controllers\Admin\Client\InfrastructureRenewalController::class, 'index'])->name('index');
+                Route::get('/create', [\App\Http\Controllers\Admin\Client\InfrastructureRenewalController::class, 'create'])->name('create');
+                Route::post('/', [\App\Http\Controllers\Admin\Client\InfrastructureRenewalController::class, 'store'])->name('store');
+                Route::post('/check-alerts', [\App\Http\Controllers\Admin\Client\InfrastructureRenewalController::class, 'checkAlerts'])->name('check-alerts');
+                Route::get('/{renewal}/edit', [\App\Http\Controllers\Admin\Client\InfrastructureRenewalController::class, 'edit'])->name('edit');
+                Route::put('/{renewal}', [\App\Http\Controllers\Admin\Client\InfrastructureRenewalController::class, 'update'])->name('update');
+                Route::post('/{renewal}/mark-renewed', [\App\Http\Controllers\Admin\Client\InfrastructureRenewalController::class, 'markRenewed'])->name('mark-renewed');
+                Route::delete('/{renewal}', [\App\Http\Controllers\Admin\Client\InfrastructureRenewalController::class, 'destroy'])->name('destroy');
             });
 
             // Assets & Equipment
