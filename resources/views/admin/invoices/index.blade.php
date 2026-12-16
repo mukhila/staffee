@@ -114,9 +114,17 @@
                                     </span>
                                 </td>
                                 <td class="text-end">
-                                    <a href="{{ route('admin.invoices.show', $invoice) }}" class="btn btn-sm btn-outline-primary">
-                                        <i class="fi fi-rr-eye"></i>
-                                    </a>
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{{ route('admin.invoices.show', $invoice) }}" class="btn btn-sm btn-outline-primary" title="View Invoice">
+                                            <i class="fi fi-rr-eye"></i>
+                                        </a>
+                                        <a href="{{ route('admin.invoices.bill', $invoice) }}" class="btn btn-sm btn-outline-secondary" title="Preview / Print Bill">
+                                            <i class="fi fi-rr-print"></i>
+                                        </a>
+                                        <a href="{{ route('admin.invoices.pdf', $invoice) }}" class="btn btn-sm btn-outline-dark" title="Download PDF Bill">
+                                            <i class="fi fi-rr-file-pdf"></i>
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                             @empty

@@ -5,12 +5,17 @@
                 <h1 class="app-page-title">{{ $invoice->invoice_number }}</h1>
                 <span>Invoice for {{ $invoice->client?->name }}</span>
             </div>
-            <div class="d-flex gap-2">
-                @if($invoice->status === 'draft')
-                <form action="{{ route('admin.invoices.send', $invoice) }}" method="POST">
-                    @csrf
-                    <button class="btn btn-info"><i class="fi fi-rr-paper-plane me-1"></i> Mark as Sent</button>
-                </form>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('admin.invoices.bill', $invoice) }}" class="btn btn-outline-primary">
+                    <i class="fi fi-rr-print me-1"></i> Preview / Print Bill
+                </a>
+                <a href="{{ route('admin.invoices.pdf', $invoice) }}" class="btn btn-outline-dark">
+                    <i class="fi fi-rr-file-pdf me-1"></i> Download PDF
+                </a>
+                @if($invoice->status !== 'cancelled')
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#sendBillModal">
+                    <i class="fi fi-rr-paper-plane me-1"></i> {{ $invoice->status === 'draft' ? 'Send to Client' : 'Email Bill to Client' }}
+                </button>
                 @endif
                 @if(!in_array($invoice->status, ['paid', 'cancelled']))
                 <form action="{{ route('admin.invoices.cancel', $invoice) }}" method="POST"
@@ -164,4 +169,6 @@
             </div>
         </div>
     </div>
+
+    @include('admin.invoices._send-modal', ['invoice' => $invoice])
 </x-app-layout>

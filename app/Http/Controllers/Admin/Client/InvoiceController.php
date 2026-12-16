@@ -185,12 +185,54 @@ class InvoiceController extends Controller
         return view('admin.invoices.show', compact('invoice'));
     }
 
-    public function send(Invoice $invoice)
+    public function bill(Invoice $invoice)
     {
+        $invoice->load(['client', 'project', 'issuedBy', 'items']);
+        $company = $this->invoiceService->companyDetails();
+
+        return view('admin.invoices.bill', compact('invoice', 'company'));
+    }
+
+    public function pdf(Invoice $invoice)
+    {
+        $pdfBytes = $this->invoiceService->generateBillPdf($invoice);
+
+        return response($pdfBytes, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $invoice->invoice_number . '.pdf"',
+        ]);
+    }
+
+    public function send(Request $request, Invoice $invoice)
+    {
+        $validated = $request->validate([
+            'recipient_email' => 'nullable|email|max:255',
+            'cc_email' => 'nullable|email|max:255',
+            'message' => 'nullable|string|max:2000',
+            'send_email' => 'nullable|boolean',
+        ]);
+
+        $sendEmail = $request->has('send_email')
+            ? $request->boolean('send_email')
+            : (bool) ($validated['recipient_email'] ?? $invoice->client?->email);
+
         try {
-            $this->invoiceService->markSent($invoice, auth()->id());
+            $result = $this->invoiceService->sendBillToClient(
+                $invoice,
+                auth()->id(),
+                $validated['recipient_email'] ?? null,
+                $validated['cc_email'] ?? null,
+                $validated['message'] ?? null,
+                $sendEmail
+            );
         } catch (\InvalidArgumentException $e) {
             return back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Failed to send invoice email: ' . $e->getMessage());
+        }
+
+        if ($result['emailed']) {
+            return back()->with('success', 'Invoice bill emailed to ' . $result['recipient'] . ' with PDF attached.');
         }
 
         return back()->with('success', 'Invoice marked as sent.');

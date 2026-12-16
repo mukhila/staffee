@@ -2,12 +2,17 @@
 
 namespace App\Services\Client;
 
+use App\Mail\ClientInvoiceMail;
 use App\Models\Client\Client;
 use App\Models\Client\Invoice;
 use App\Models\Client\InvoiceItem;
 use App\Models\Notification;
 use App\Models\Project;
+use App\Models\Setting;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 
 class InvoiceService
 {
@@ -197,6 +202,102 @@ class InvoiceService
         }
 
         $invoice->update(['status' => 'sent']);
+    }
+
+    /**
+     * Gather company profile settings for branded invoice bills.
+     */
+    public function companyDetails(): array
+    {
+        $settings = Schema::hasTable('settings')
+            ? Setting::whereIn('key', [
+                'company_name',
+                'company_logo',
+                'company_address',
+                'company_email',
+                'company_phone',
+            ])->pluck('value', 'key')
+            : collect();
+
+        $logoRel = $settings->get('company_logo');
+        $logoFile = $logoRel && is_file(storage_path('app/public/' . $logoRel))
+            ? storage_path('app/public/' . $logoRel)
+            : (is_file(public_path('assets/images/logo.png')) ? public_path('assets/images/logo.png') : null);
+
+        $logoDataUri = null;
+        if ($logoFile && is_readable($logoFile)) {
+            $mime = mime_content_type($logoFile) ?: 'image/png';
+            $logoDataUri = 'data:' . $mime . ';base64,' . base64_encode((string) file_get_contents($logoFile));
+        }
+
+        return [
+            'name'    => $settings->get('company_name') ?: config('app.name', 'Staffee'),
+            'address' => $settings->get('company_address'),
+            'email'   => $settings->get('company_email'),
+            'phone'   => $settings->get('company_phone'),
+            'logo'    => $logoDataUri,
+        ];
+    }
+
+    /**
+     * Render the PDF invoice bill binary via DomPDF.
+     */
+    public function generateBillPdf(Invoice $invoice): string
+    {
+        $invoice->loadMissing(['client', 'project', 'issuedBy', 'items']);
+        $company = $this->companyDetails();
+
+        return Pdf::loadView('admin.invoices.pdf', compact('invoice', 'company'))
+            ->setPaper('a4')
+            ->output();
+    }
+
+    /**
+     * Send the generated PDF invoice bill to the client email and mark draft invoices as sent.
+     *
+     * @return array{emailed: bool, recipient: ?string, warning: ?string}
+     */
+    public function sendBillToClient(
+        Invoice $invoice,
+        int $actorId,
+        ?string $recipientEmail = null,
+        ?string $ccEmail = null,
+        ?string $customMessage = null,
+        bool $sendEmail = true
+    ): array {
+        $invoice->loadMissing(['client', 'project', 'issuedBy', 'items']);
+
+        $targetEmail = $recipientEmail ?: $invoice->client?->email;
+        $emailed = false;
+        $warning = null;
+
+        if ($sendEmail) {
+            if (! $targetEmail) {
+                throw new \InvalidArgumentException('Client has no email address configured. Enter a recipient email to send the invoice bill.');
+            }
+
+            $company = $this->companyDetails();
+            $pdfBinary = $this->generateBillPdf($invoice);
+
+            $mailable = new ClientInvoiceMail($invoice, $company, $pdfBinary, $customMessage);
+
+            $mailer = Mail::to($targetEmail);
+            if ($ccEmail) {
+                $mailer->cc($ccEmail);
+            }
+            $mailer->send($mailable);
+            $emailed = true;
+        }
+
+        if ($invoice->status === 'draft') {
+            $invoice->update(['status' => 'sent']);
+        }
+
+        return [
+            'emailed'   => $emailed,
+            'recipient' => $targetEmail,
+            'warning'   => $warning,
+        ];
     }
 
     private function generateInvoiceNumber(): string

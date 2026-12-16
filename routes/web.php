@@ -501,6 +501,8 @@ Route::middleware('auth')->group(function () {
                 Route::get('/create', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'create'])->name('create');
                 Route::post('/', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'store'])->name('store');
                 Route::get('/{invoice}', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'show'])->name('show');
+                Route::get('/{invoice}/bill', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'bill'])->name('bill');
+                Route::get('/{invoice}/pdf', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'pdf'])->name('pdf');
                 Route::post('/{invoice}/send', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'send'])->name('send');
                 Route::post('/{invoice}/payment', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'recordPayment'])->name('payment');
                 Route::post('/{invoice}/cancel', [\App\Http\Controllers\Admin\Client\InvoiceController::class, 'cancel'])->name('cancel');

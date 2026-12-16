@@ -198,7 +198,13 @@
                                         <td class="text-end">
                                             <div class="d-inline-flex gap-1">
                                                 @if($existing)
-                                                    <a href="{{ route('admin.invoices.show', $existing) }}" class="btn btn-sm btn-outline-primary">View Invoice</a>
+                                                    <a href="{{ route('admin.invoices.show', $existing) }}" class="btn btn-sm btn-outline-primary">View</a>
+                                                    <a href="{{ route('admin.invoices.bill', $existing) }}" class="btn btn-sm btn-outline-secondary" title="Preview / Print Bill">
+                                                        <i class="fi fi-rr-print"></i>
+                                                    </a>
+                                                    <a href="{{ route('admin.invoices.pdf', $existing) }}" class="btn btn-sm btn-outline-dark" title="Download PDF">
+                                                        <i class="fi fi-rr-file-pdf"></i>
+                                                    </a>
                                                 @else
                                                     <a href="{{ route('admin.invoices.create', ['project_id' => $project->id, 'billing_month' => $month]) }}" class="btn btn-sm btn-outline-primary">
                                                         Customise
@@ -258,7 +264,17 @@
                                 <td class="small tabular-nums">{{ $inv->due_date->format('d M Y') }}</td>
                                 <td class="fw-semibold tabular-nums">{{ $inv->currency }} {{ number_format((float) $inv->total_amount, 2) }}</td>
                                 <td><span class="badge bg-info-subtle text-info">{{ ucfirst($inv->status) }}</span></td>
-                                <td class="text-end"><a href="{{ route('admin.invoices.show', $inv) }}" class="btn btn-sm btn-outline-secondary">Open</a></td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{{ route('admin.invoices.show', $inv) }}" class="btn btn-sm btn-outline-secondary">Open</a>
+                                        <a href="{{ route('admin.invoices.bill', $inv) }}" class="btn btn-sm btn-outline-primary" title="Preview / Print Bill">
+                                            <i class="fi fi-rr-print"></i>
+                                        </a>
+                                        <a href="{{ route('admin.invoices.pdf', $inv) }}" class="btn btn-sm btn-outline-dark" title="Download PDF">
+                                            <i class="fi fi-rr-file-pdf"></i>
+                                        </a>
+                                    </div>
+                                </td>
                             </tr>
                             @empty
                             <tr><td colspan="8" class="text-center text-muted py-4">No monthly invoices recorded for {{ $monthLabel }}.</td></tr>
