@@ -118,7 +118,7 @@
           <li>
             <a class="st-nav-link" href="{{ route('chat.index') }}">
               <span class="st-nav-label">Direct Messages</span>
-              @if(($c['unread_chat'] ?? 0) > 0)<span class="st-nav-badge bg-success text-white">{{ $c['unread_chat'] }}</span>@endif
+              <span id="stSidebarChatBadge" class="st-nav-badge bg-success text-white {{ ($c['unread_chat'] ?? 0) > 0 ? '' : 'd-none' }}">{{ $c['unread_chat'] ?? 0 }}</span>
             </a>
           </li>
           <li><a class="st-nav-link" href="{{ route('chat.channels.index') }}"><span class="st-nav-label">Group Channels</span></a></li>

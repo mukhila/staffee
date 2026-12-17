@@ -16,72 +16,72 @@
         </div>
 
         {{-- Quick Stats --}}
-        <div class="row g-3 mb-4">
-            <div class="col-sm-6 col-xl-3">
+        <div class="row g-2 mb-3">
+            <div class="col-6 col-xl-3">
                 <a href="{{ route('staff.leaves.index') }}" class="text-decoration-none d-block h-100">
-                    <div class="card st-stat-card h-100 mb-0">
+                    <div class="card st-stat-card st-dash-card h-100 mb-0">
                         <div class="card-body">
-                            <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
                                 <span class="st-stat-icon bg-warning-subtle text-warning"><i class="fi fi-rr-calendar-minus"></i></span>
                                 <i class="fi fi-rr-arrow-up-right text-muted small"></i>
                             </div>
-                            <div class="fs-3 fw-bold tabular-nums" style="color: var(--st-text);">{{ $pendingLeaves }}</div>
-                            <div class="text-muted small">Pending Leave Requests</div>
+                            <div class="fs-4 fw-bold tabular-nums lh-1 mb-1" style="color: var(--st-text);">{{ $pendingLeaves }}</div>
+                            <div class="text-muted" style="font-size:.78rem;">Pending Leaves</div>
                         </div>
                     </div>
                 </a>
             </div>
-            <div class="col-sm-6 col-xl-3">
+            <div class="col-6 col-xl-3">
                 <a href="{{ route('staff.attendance.index') }}" class="text-decoration-none d-block h-100">
-                    <div class="card st-stat-card h-100 mb-0">
+                    <div class="card st-stat-card st-dash-card h-100 mb-0">
                         <div class="card-body">
-                            <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
                                 <span class="st-stat-icon bg-success-subtle text-success"><i class="fi fi-rr-calendar-clock"></i></span>
                                 <i class="fi fi-rr-arrow-up-right text-muted small"></i>
                             </div>
                             @if($todayAttendance)
-                                <div class="fs-5 fw-bold tabular-nums" style="color: var(--st-text);">
+                                <div class="fw-bold tabular-nums lh-sm" style="color: var(--st-text); font-size:1rem;">
                                     {{ $todayAttendance->check_in ? 'In: '.\Carbon\Carbon::parse($todayAttendance->check_in)->format('H:i') : 'Not checked in' }}
                                 </div>
-                                <div class="small text-muted tabular-nums">
+                                <div class="text-muted tabular-nums" style="font-size:.76rem;">
                                     {{ $todayAttendance->check_out ? 'Out: '.\Carbon\Carbon::parse($todayAttendance->check_out)->format('H:i') : 'Shift active' }}
                                 </div>
                             @else
-                                <div class="fs-5 fw-bold text-danger">Not checked in</div>
-                                <div class="small text-muted">Today's attendance</div>
+                                <div class="fw-bold text-danger lh-sm" style="font-size:.95rem;">Not checked in</div>
+                                <div class="text-muted" style="font-size:.76rem;">Today's attendance</div>
                             @endif
                         </div>
                     </div>
                 </a>
             </div>
-            <div class="col-sm-6 col-xl-3">
+            <div class="col-6 col-xl-3">
                 <a href="{{ route('staff.tasks.index') }}" class="text-decoration-none d-block h-100">
-                    <div class="card st-stat-card h-100 mb-0">
+                    <div class="card st-stat-card st-dash-card h-100 mb-0">
                         <div class="card-body">
-                            <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
                                 <span class="st-stat-icon bg-info-subtle text-info"><i class="fi fi-rr-list-check"></i></span>
                                 <i class="fi fi-rr-arrow-up-right text-muted small"></i>
                             </div>
-                            <div class="fs-3 fw-bold tabular-nums" style="color: var(--st-text);">{{ $currentTasksCount }}</div>
-                            <div class="text-muted small">Active Tasks</div>
+                            <div class="fs-4 fw-bold tabular-nums lh-1 mb-1" style="color: var(--st-text);">{{ $currentTasksCount }}</div>
+                            <div class="text-muted" style="font-size:.78rem;">Active Tasks</div>
                         </div>
                     </div>
                 </a>
             </div>
-            <div class="col-sm-6 col-xl-3">
+            <div class="col-6 col-xl-3">
                 <a href="{{ route('staff.payslips.index') }}" class="text-decoration-none d-block h-100">
-                    <div class="card st-stat-card h-100 mb-0">
+                    <div class="card st-stat-card st-dash-card h-100 mb-0">
                         <div class="card-body">
-                            <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
                                 <span class="st-stat-icon bg-primary-subtle text-primary"><i class="fi fi-rr-money"></i></span>
                                 <i class="fi fi-rr-arrow-up-right text-muted small"></i>
                             </div>
                             @if($upcomingPayslip)
-                                <div class="fs-5 fw-bold" style="color: var(--st-text);">{{ $upcomingPayslip->period_start->format('M Y') }}</div>
-                                <div class="small text-muted">Latest Payslip Ready</div>
+                                <div class="fw-bold lh-sm" style="color: var(--st-text); font-size:1rem;">{{ $upcomingPayslip->period_start->format('M Y') }}</div>
+                                <div class="text-muted" style="font-size:.76rem;">Latest Payslip Ready</div>
                             @else
-                                <div class="fs-5 fw-bold text-muted">No payslips yet</div>
-                                <div class="small text-muted">Payslips</div>
+                                <div class="fw-bold text-muted lh-sm" style="font-size:.95rem;">No payslips yet</div>
+                                <div class="text-muted" style="font-size:.76rem;">Payslips</div>
                             @endif
                         </div>
                     </div>
@@ -89,25 +89,25 @@
             </div>
         </div>
 
-        <div class="row g-3">
+        <div class="row g-2 g-md-3">
             {{-- Left column --}}
             <div class="col-lg-8">
                 {{-- Announcements --}}
-                <div class="card mb-3">
-                    <div class="card-header d-flex align-items-center justify-content-between border-0 pb-2">
-                        <h6 class="card-title mb-0"><i class="fi fi-rr-megaphone me-2 text-primary"></i>Recent Announcements</h6>
+                <div class="card mb-2 st-dash-card">
+                    <div class="card-header d-flex align-items-center justify-content-between border-0">
+                        <h6 class="card-title mb-0 small fw-bold"><i class="fi fi-rr-megaphone me-2 text-primary"></i>Recent Announcements</h6>
                     </div>
                     <div class="card-body p-0">
                         @forelse($announcements as $ann)
-                        <div class="px-3 py-3 border-top">
+                        <div class="px-3 py-2 border-top">
                             <div class="d-flex justify-content-between align-items-start gap-2">
-                                <div class="fw-semibold" style="color: var(--st-text);">{{ $ann->title }}</div>
-                                <span class="text-muted small flex-shrink-0">{{ $ann->created_at->diffForHumans() }}</span>
+                                <div class="fw-semibold small" style="color: var(--st-text);">{{ $ann->title }}</div>
+                                <span class="text-muted flex-shrink-0" style="font-size:.72rem;">{{ $ann->created_at->diffForHumans() }}</span>
                             </div>
-                            <div class="text-muted small mt-1">{{ \Illuminate\Support\Str::limit($ann->body, 140) }}</div>
+                            <div class="text-muted mt-1" style="font-size:.78rem;">{{ \Illuminate\Support\Str::limit($ann->body, 140) }}</div>
                         </div>
                         @empty
-                        <div class="px-3 py-5 text-muted text-center border-top small">No announcements yet</div>
+                        <div class="px-3 py-3 text-muted text-center border-top small">No announcements yet</div>
                         @endforelse
                     </div>
                 </div>

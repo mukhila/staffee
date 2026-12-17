@@ -263,9 +263,259 @@
         });
     }
 
+    function initChatNotifications() {
+        const body = document.body;
+        const unreadUrl = body?.dataset?.chatUnreadUrl;
+        const chatIndexUrl = body?.dataset?.chatIndexUrl;
+        const authUserId = body?.dataset?.authUserId;
+        if (!unreadUrl || !authUserId) return;
+
+        const SOUND_KEY = 'staffee_chat_sound_v1';
+        const LAST_MSG_KEY = 'staffee_last_chat_notif_' + authUserId;
+        let audioCtx = null;
+
+        function ensureAudioContext() {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            if (!audioCtx) {
+                audioCtx = new Ctx();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function unlockAudio() {
+            ensureAudioContext();
+        }
+
+        ['pointerdown', 'keydown', 'touchstart'].forEach((evt) => {
+            document.addEventListener(evt, unlockAudio, { once: true, passive: true });
+        });
+
+        function isSoundEnabled() {
+            try {
+                return localStorage.getItem(SOUND_KEY) !== '0';
+            } catch {
+                return true;
+            }
+        }
+
+        function setSoundEnabled(enabled) {
+            try {
+                localStorage.setItem(SOUND_KEY, enabled ? '1' : '0');
+            } catch {}
+            if (enabled) unlockAudio();
+        }
+
+        function playSound(force = false) {
+            if (!force && !isSoundEnabled()) return;
+            const ctx = ensureAudioContext();
+            if (!ctx) return;
+
+            try {
+                const playChime = () => {
+                    const now = ctx.currentTime;
+                    const notes = [880, 1174.66]; // A5 -> D6 crisp notification chime
+                    notes.forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        const start = now + idx * 0.11;
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, start);
+                        gain.gain.setValueAtTime(0.0001, start);
+                        gain.gain.exponentialRampToValueAtTime(0.16, start + 0.015);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(start);
+                        osc.stop(start + 0.25);
+                    });
+                };
+
+                if (ctx.state === 'suspended') {
+                    ctx.resume().then(playChime).catch(() => {});
+                } else {
+                    playChime();
+                }
+            } catch {}
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function getToastStack() {
+            let stack = document.getElementById('stChatToastStack');
+            if (!stack) {
+                stack = document.createElement('div');
+                stack.id = 'stChatToastStack';
+                stack.className = 'st-chat-toast-stack';
+                stack.setAttribute('aria-live', 'polite');
+                document.body.appendChild(stack);
+            }
+            return stack;
+        }
+
+        function showToast(msg) {
+            if (!msg || !chatIndexUrl) return;
+            const stack = getToastStack();
+            const snippet = msg.body
+                ? String(msg.body).slice(0, 90)
+                : (msg.attachment_name ? 'Sent an attachment: ' + msg.attachment_name : 'Sent you a message');
+
+            const toast = document.createElement('a');
+            toast.href = chatIndexUrl + '?user=' + encodeURIComponent(msg.from_id);
+            toast.className = 'st-chat-toast';
+            toast.innerHTML = `
+                <div class="rounded-circle bg-primary-subtle text-primary fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width:36px;height:36px;font-size:.78rem;">
+                    ${escapeHtml(msg.from_initials || (msg.from_name || '?').charAt(0).toUpperCase())}
+                </div>
+                <div class="min-w-0 flex-grow-1">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <span class="fw-bold small text-truncate" style="color: var(--st-text);">${escapeHtml(msg.from_name || 'New Message')}</span>
+                        <span class="badge bg-success-subtle text-success" style="font-size:.62rem;">New</span>
+                    </div>
+                    <div class="text-muted text-truncate mt-1" style="font-size:.76rem;">${escapeHtml(snippet)}</div>
+                </div>
+                <button type="button" class="btn-close flex-shrink-0" style="font-size:.62rem;" aria-label="Dismiss"></button>
+            `;
+
+            const closeBtn = toast.querySelector('.btn-close');
+            closeBtn?.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                toast.remove();
+            });
+
+            stack.appendChild(toast);
+            while (stack.children.length > 3) {
+                stack.firstElementChild?.remove();
+            }
+            setTimeout(() => toast.remove(), 7000);
+        }
+
+        function updateBadges(count) {
+            const total = Number(count || 0);
+            const headerBadge = document.getElementById('stHeaderChatBadge');
+            if (headerBadge) {
+                headerBadge.textContent = total > 9 ? '9+' : String(total);
+                headerBadge.classList.toggle('d-none', total <= 0);
+            }
+            const sidebarBadge = document.getElementById('stSidebarChatBadge');
+            if (sidebarBadge) {
+                sidebarBadge.textContent = String(total);
+                sidebarBadge.classList.toggle('d-none', total <= 0);
+            }
+        }
+
+        function getLastNotifiedId() {
+            try {
+                return Number(sessionStorage.getItem(LAST_MSG_KEY) || 0);
+            } catch {
+                return 0;
+            }
+        }
+
+        function setLastNotifiedId(id) {
+            try {
+                sessionStorage.setItem(LAST_MSG_KEY, String(id));
+            } catch {}
+        }
+
+        function hasBaseline() {
+            try {
+                return sessionStorage.getItem(LAST_MSG_KEY) !== null;
+            } catch {
+                return true;
+            }
+        }
+
+        function notifyIncoming(msg) {
+            if (!msg || !msg.id) return;
+            const msgId = Number(msg.id);
+            if (msgId <= getLastNotifiedId()) return;
+            setLastNotifiedId(msgId);
+
+            const isViewingSender = String(window.StaffeeActiveChatUserId || '') === String(msg.from_id) && !document.hidden;
+            if (!isViewingSender) {
+                playSound(false);
+                showToast(msg);
+                if (document.hidden && 'Notification' in window && window.Notification.permission === 'granted') {
+                    try {
+                        new window.Notification(msg.from_name || 'New Direct Message', {
+                            body: msg.body || (msg.attachment_name ? 'Attachment: ' + msg.attachment_name : 'New message'),
+                        });
+                    } catch {}
+                }
+            }
+        }
+
+        let pollingInFlight = false;
+        function pollUnread() {
+            if (pollingInFlight) return;
+            pollingInFlight = true;
+            fetch(unreadUrl, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+                .then((r) => (r.ok ? r.json() : null))
+                .then((data) => {
+                    if (!data) return;
+                    updateBadges(data.count);
+                    window.dispatchEvent(new CustomEvent('staffee:chat-unread-update', { detail: data }));
+
+                    if (data.latest_message && data.latest_message.id) {
+                        if (!hasBaseline()) {
+                            setLastNotifiedId(data.latest_message.id);
+                        } else {
+                            notifyIncoming(data.latest_message);
+                        }
+                    } else if (!hasBaseline()) {
+                        setLastNotifiedId(0);
+                    }
+                })
+                .catch(() => {})
+                .finally(() => {
+                    pollingInFlight = false;
+                });
+        }
+
+        window.StaffeeChatNotify = {
+            playSound,
+            unlockAudio,
+            isSoundEnabled,
+            setSoundEnabled,
+            notifyIncoming,
+            updateBadges,
+            pollUnread,
+        };
+
+        // Initial check and recurring poll (every 4.5s)
+        pollUnread();
+        setInterval(() => {
+            if (!document.hidden) pollUnread();
+        }, 4500);
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) pollUnread();
+        });
+
+        if (window.Echo) {
+            try {
+                window.Echo.private('chat.' + authUserId).listen('MessageSent', (e) => {
+                    if (!e || !e.message) return;
+                    pollUnread();
+                    window.dispatchEvent(new CustomEvent('staffee:echo-dm', { detail: e.message }));
+                });
+            } catch {}
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         initSidebarNavigation();
         initMobileDrawerAndMode();
         initCommandPalette();
+        initChatNotifications();
     });
 })();

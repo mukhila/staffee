@@ -174,13 +174,13 @@
           </div>
 
           {{-- Chat unread badge --}}
-          <a href="{{ route('chat.index') }}" class="st-header-icon-btn position-relative" title="Direct Messages">
+          <a href="{{ route('chat.index') }}" class="st-header-icon-btn position-relative" title="Direct Messages" id="stHeaderChatLink">
             <i class="fi fi-rr-comment-alt"></i>
-            @if($unreadChat > 0)
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success tabular-nums" style="font-size:0.6rem;">
+            <span id="stHeaderChatBadge"
+                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success tabular-nums {{ $unreadChat > 0 ? '' : 'd-none' }}"
+                  style="font-size:0.6rem;">
               {{ $unreadChat > 9 ? '9+' : $unreadChat }}
             </span>
-            @endif
           </a>
 
           {{-- Mail unread badge --}}

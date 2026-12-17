@@ -14,23 +14,41 @@ class ChatController extends Controller
 
     public function index()
     {
-        // Everyone you can message: active colleagues, not yourself.
-        $users = User::where('id', '!=', Auth::id())
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get();
-
-        return view('chat.index', compact('users'));
-    }
-
-    public function getMessages($userId)
-    {
         $me = Auth::id();
 
-        $messages = Message::where(function ($q) use ($me, $userId) {
+        $unreadByUser = Message::where('to_id', $me)
+            ->whereNull('read_at')
+            ->selectRaw('from_id, COUNT(*) as unread_count')
+            ->groupBy('from_id')
+            ->pluck('unread_count', 'from_id')
+            ->all();
+
+        // Active colleagues, prioritizing those with unread messages.
+        $users = User::where('id', '!=', $me)
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get()
+            ->sortByDesc(fn ($u) => ($unreadByUser[$u->id] ?? 0) > 0 ? 1 : 0)
+            ->values();
+
+        return view('chat.index', compact('users', 'unreadByUser'));
+    }
+
+    public function getMessages(Request $request, $userId)
+    {
+        $me = Auth::id();
+        $afterId = $request->integer('after', 0);
+
+        $query = Message::where(function ($q) use ($me, $userId) {
             $q->where(fn ($a) => $a->where('from_id', $me)->where('to_id', $userId))
               ->orWhere(fn ($b) => $b->where('from_id', $userId)->where('to_id', $me));
-        })->orderBy('created_at', 'asc')->get();
+        });
+
+        if ($afterId > 0) {
+            $query->where('id', '>', $afterId);
+        }
+
+        $messages = $query->orderBy('id', 'asc')->get();
 
         // Mark incoming messages as read
         Message::where('from_id', $userId)->where('to_id', $me)->whereNull('read_at')
@@ -41,9 +59,43 @@ class ChatController extends Controller
 
     public function unreadCount()
     {
-        $count = Message::where('to_id', Auth::id())->whereNull('read_at')->count();
+        $me = Auth::id();
 
-        return response()->json(['count' => $count]);
+        $unreadBySender = Message::where('to_id', $me)
+            ->whereNull('read_at')
+            ->selectRaw('from_id, COUNT(*) as unread_count')
+            ->groupBy('from_id')
+            ->pluck('unread_count', 'from_id')
+            ->all();
+
+        $count = array_sum($unreadBySender);
+
+        $latest = null;
+        if ($count > 0) {
+            $latestMsg = Message::with('from:id,name')
+                ->where('to_id', $me)
+                ->whereNull('read_at')
+                ->orderByDesc('id')
+                ->first();
+
+            if ($latestMsg) {
+                $latest = [
+                    'id' => $latestMsg->id,
+                    'from_id' => $latestMsg->from_id,
+                    'from_name' => $latestMsg->from?->name ?? 'Colleague',
+                    'from_initials' => $latestMsg->from?->avatar_initials ?? '?',
+                    'body' => $latestMsg->body,
+                    'attachment_name' => $latestMsg->attachment_name,
+                    'created_at' => $latestMsg->created_at?->toIso8601String(),
+                ];
+            }
+        }
+
+        return response()->json([
+            'count' => $count,
+            'unread_by_sender' => $unreadBySender,
+            'latest_message' => $latest,
+        ]);
     }
 
     public function sendMessage(Request $request)

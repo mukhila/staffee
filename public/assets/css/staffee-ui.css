@@ -83,9 +83,16 @@ body {
 .app-wrapper {
   background-color: var(--st-canvas);
   margin-right: 0 !important;
-  padding-top: 22px;
-  padding-bottom: 32px;
+  padding-top: 14px;
+  padding-bottom: 22px;
   min-height: calc(100vh - var(--st-header-height) - var(--footer-height, 54px));
+}
+
+@media (max-width: 767.98px) {
+  .app-wrapper {
+    padding-top: 10px;
+    padding-bottom: 16px;
+  }
 }
 
 .footer-wrapper {
@@ -440,13 +447,13 @@ body {
 
 /* ── Page Headers ──────────────────────────────────────────────────────── */
 .app-page-head {
-  margin-bottom: 1.25rem !important;
-  padding-bottom: 0.85rem;
+  margin-bottom: 0.9rem !important;
+  padding-bottom: 0.65rem;
   border-bottom: 1px solid var(--st-border);
 }
 
 .app-page-title {
-  font-size: 1.375rem !important;
+  font-size: 1.25rem !important;
   font-weight: 700 !important;
   letter-spacing: -0.02em;
   color: var(--st-text) !important;
@@ -454,15 +461,21 @@ body {
 }
 
 .app-page-head > div > span {
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   color: var(--st-muted);
 }
 
 /* ── Cards & Stat Cards ────────────────────────────────────────────────── */
 .card {
+  --bs-card-spacer-y: 0.875rem;
+  --bs-card-spacer-x: 1rem;
+  --bs-card-cap-padding-y: 0.6875rem;
+  --bs-card-cap-padding-x: 1rem;
+  --bs-card-height: auto;
+  height: auto;
   background-color: var(--st-surface);
   border: 1px solid var(--st-border);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
@@ -487,14 +500,71 @@ body {
 }
 
 .st-stat-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   flex-shrink: 0;
+}
+
+/* Compact dashboard helpers */
+.st-dash-card .card-header {
+  padding: 0.65rem 0.95rem 0.45rem;
+}
+
+.st-dash-card .card-body {
+  padding: 0.65rem 0.95rem;
+}
+
+.st-dash-card .card-footer {
+  padding: 0.45rem 0.95rem 0.7rem;
+  background-color: transparent;
+}
+
+@media (max-width: 575.98px) {
+  .app-page-title {
+    font-size: 1.12rem !important;
+  }
+}
+
+/* Global Chat Toast */
+.st-chat-toast-stack {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1080;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(350px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.st-chat-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--st-surface);
+  border: 1px solid var(--st-border-strong);
+  box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.22);
+  color: var(--st-text);
+  text-decoration: none;
+  animation: stToastIn 0.2s ease-out;
+}
+
+.st-chat-toast:hover {
+  border-color: var(--st-primary);
+}
+
+@keyframes stToastIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* ── Tables, Buttons, Forms & Dropdowns ────────────────────────────────── */

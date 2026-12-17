@@ -1,62 +1,65 @@
 <x-app-layout>
-    <div class="container-fluid px-lg-4">
+    <div class="container-fluid px-2 px-sm-3 px-lg-4">
         @php
           $hour = (int) now()->format('H');
           $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
           $u = Auth::user();
         @endphp
 
-        {{-- Workspace Hero Header --}}
-        <div class="app-page-head d-flex flex-wrap gap-3 align-items-center justify-content-between">
-          <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
+        {{-- Workspace Compact Header --}}
+        <div class="app-page-head d-flex flex-wrap gap-2 align-items-center justify-content-between">
+          <div class="min-w-0">
+            <div class="d-flex flex-wrap align-items-center gap-2">
               <h1 class="app-page-title mb-0">{{ $greeting }}, {{ Str::of($u->name)->explode(' ')->first() }}</h1>
               <span class="badge bg-primary-subtle text-primary">{{ ucfirst($u->role ?? 'staff') }}</span>
             </div>
-            <span>{{ now()->format('l, F j, Y') }} &middot; {{ $u->department?->name ?? 'General Workspace' }}</span>
+            <span>{{ now()->format('D, M j, Y') }} &middot; {{ $u->department?->name ?? 'General Workspace' }}</span>
           </div>
-          <div class="d-flex flex-wrap gap-2">
+          <div class="d-flex flex-wrap gap-1 gap-sm-2">
             <a href="{{ route('staff.ess.index') }}" class="btn btn-outline-secondary btn-sm">
-              <i class="fi fi-rr-home me-1"></i> ESS Portal
+              <i class="fi fi-rr-home me-1"></i> ESS
             </a>
             <a href="{{ route('kanban.index') }}" class="btn btn-outline-secondary btn-sm">
               <i class="fi fi-rr-layout-fluid me-1"></i> Kanban
+            </a>
+            <a href="{{ route('chat.index') }}" class="btn btn-outline-secondary btn-sm">
+              <i class="fi fi-rr-comment-alt me-1"></i> Chat
             </a>
             @if($u->isAdmin())
             <a href="{{ route('admin.payroll.dashboard') }}" class="btn btn-outline-primary btn-sm">
               <i class="fi fi-rr-calculator me-1"></i> Payroll
             </a>
             <a href="{{ route('admin.announcements.create') }}" class="btn btn-primary btn-sm">
-              <i class="fi fi-rr-megaphone me-1"></i> Announcement
+              <i class="fi fi-rr-megaphone me-1"></i> Announce
             </a>
             @endif
           </div>
         </div>
 
         @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2">
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 py-2 mb-2 small">
           <i class="fi fi-rr-check-circle"></i>
           <span>{{ session('success') }}</span>
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
         </div>
         @endif
         @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 py-2 mb-2 small" role="alert">
           <i class="fi fi-rr-exclamation"></i>
           <span>{{ session('error') }}</span>
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
         </div>
         @endif
 
-        <div class="row g-3">
+        <div class="row g-2 g-md-3 align-items-start">
 
-          <div class="col-xxl-9">
+          <div class="col-12 col-xl-8 col-xxl-9">
 
             @include('dashboard._role-cards')
 
             {{-- ── Admin stat cards ─────────────────────────────────────────────── --}}
             @if($u->isAdmin() && $adminStats)
-            <div class="row g-3 mb-3">
+            <div class="row g-2 mb-2">
               @php
               $statCards = [
                 ['label'=>'Total Staff',     'value'=>$adminStats['total_staff'],        'icon'=>'fi-rr-users',      'color'=>'primary',   'url'=>route('admin.staff.index')],
@@ -68,18 +71,18 @@
               ];
               @endphp
               @foreach($statCards as $card)
-              <div class="col-6 col-md-4 col-lg-2">
+              <div class="col-6 col-sm-4 col-lg-2">
                 <a href="{{ $card['url'] }}" class="text-decoration-none d-block h-100">
-                  <div class="card st-stat-card h-100 mb-0">
+                  <div class="card st-stat-card st-dash-card h-100 mb-0">
                     <div class="card-body">
-                      <div class="d-flex align-items-center justify-content-between mb-3">
+                      <div class="d-flex align-items-center justify-content-between mb-2">
                         <span class="st-stat-icon bg-{{ $card['color'] }}-subtle text-{{ $card['color'] }}">
                           <i class="fi {{ $card['icon'] }}"></i>
                         </span>
-                        <i class="fi fi-rr-arrow-up-right text-muted" style="font-size:.75rem;"></i>
+                        <i class="fi fi-rr-arrow-up-right text-muted" style="font-size:.7rem;"></i>
                       </div>
-                      <div class="fs-3 fw-bold tabular-nums lh-1 mb-1" style="color: var(--st-text);">{{ $card['value'] }}</div>
-                      <div class="text-muted small fw-medium">{{ $card['label'] }}</div>
+                      <div class="fs-4 fw-bold tabular-nums lh-1 mb-1" style="color: var(--st-text);">{{ $card['value'] }}</div>
+                      <div class="text-muted fw-medium text-truncate" style="font-size:.76rem;">{{ $card['label'] }}</div>
                     </div>
                   </div>
                 </a>
@@ -89,19 +92,19 @@
 
             {{-- Admin HR Alerts --}}
             @if($adminAlerts && ($adminAlerts['probationAlerts']->count() || $adminAlerts['contractAlerts']->count()))
-            <div class="row g-3 mb-3">
+            <div class="row g-2 mb-2">
                 @if($adminAlerts['probationAlerts']->count())
                 <div class="col-md-6">
-                    <div class="card border-warning border-opacity-50 h-100">
-                        <div class="card-header border-0 pb-2 d-flex justify-content-between align-items-center">
-                            <h6 class="card-title mb-0 text-warning"><i class="fi fi-rr-triangle-warning me-1"></i> Probation Ending Soon</h6>
+                    <div class="card border-warning border-opacity-50 st-dash-card h-100">
+                        <div class="card-header border-0 d-flex justify-content-between align-items-center">
+                            <h6 class="card-title mb-0 small fw-bold text-warning"><i class="fi fi-rr-triangle-warning me-1"></i> Probation Ending Soon</h6>
                             <span class="badge bg-warning-subtle text-warning tabular-nums">{{ $adminAlerts['probationAlerts']->count() }}</span>
                         </div>
                         <div class="card-body p-0">
                             @foreach($adminAlerts['probationAlerts'] as $emp)
                             <div class="d-flex justify-content-between align-items-center px-3 py-2 border-top">
-                                <div class="fw-medium small" style="color: var(--st-text);">{{ $emp->name }}</div>
-                                <div class="text-warning small fw-semibold tabular-nums">{{ \Carbon\Carbon::parse($emp->probation_end_date)->format('d M Y') }}</div>
+                                <div class="fw-medium small text-truncate" style="color: var(--st-text);">{{ $emp->name }}</div>
+                                <div class="text-warning small fw-semibold tabular-nums flex-shrink-0 ms-2">{{ \Carbon\Carbon::parse($emp->probation_end_date)->format('d M Y') }}</div>
                             </div>
                             @endforeach
                         </div>
@@ -111,19 +114,19 @@
 
                 @if($adminAlerts['contractAlerts']->count())
                 <div class="col-md-6">
-                    <div class="card border-danger border-opacity-50 h-100">
-                        <div class="card-header border-0 pb-2 d-flex justify-content-between align-items-center">
-                            <h6 class="card-title mb-0 text-danger"><i class="fi fi-rr-file-invoice me-1"></i> Contracts Expiring Soon</h6>
+                    <div class="card border-danger border-opacity-50 st-dash-card h-100">
+                        <div class="card-header border-0 d-flex justify-content-between align-items-center">
+                            <h6 class="card-title mb-0 small fw-bold text-danger"><i class="fi fi-rr-file-invoice me-1"></i> Contracts Expiring Soon</h6>
                             <span class="badge bg-danger-subtle text-danger tabular-nums">{{ $adminAlerts['contractAlerts']->count() }}</span>
                         </div>
                         <div class="card-body p-0">
                             @foreach($adminAlerts['contractAlerts'] as $emp)
                             <div class="d-flex justify-content-between align-items-center px-3 py-2 border-top">
-                                <div>
-                                    <div class="fw-medium small" style="color: var(--st-text);">{{ $emp->name }}</div>
-                                    <div class="text-muted" style="font-size:.72rem;">{{ ucwords(str_replace('_',' ',$emp->contract_type)) }}</div>
+                                <div class="min-w-0">
+                                    <div class="fw-medium small text-truncate" style="color: var(--st-text);">{{ $emp->name }}</div>
+                                    <div class="text-muted" style="font-size:.7rem;">{{ ucwords(str_replace('_',' ',$emp->contract_type)) }}</div>
                                 </div>
-                                <div class="text-danger small fw-semibold tabular-nums">{{ \Carbon\Carbon::parse($emp->contract_end_date)->format('d M Y') }}</div>
+                                <div class="text-danger small fw-semibold tabular-nums flex-shrink-0 ms-2">{{ \Carbon\Carbon::parse($emp->contract_end_date)->format('d M Y') }}</div>
                             </div>
                             @endforeach
                         </div>
@@ -134,14 +137,14 @@
             @endif
             @endif
 
-            {{-- ── Staff widgets row ───────────────────────────────────────────── --}}
-            <div class="row g-3 mb-3">
+            {{-- ── Compact Staff Widgets Row ───────────────────────────────────── --}}
+            <div class="row g-2 mb-2">
 
               {{-- Attendance card --}}
-              <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-header border-0 pb-2 d-flex justify-content-between align-items-center">
-                        <h6 class="card-title mb-0"><i class="fi fi-rr-calendar-clock me-1 text-primary"></i> Attendance</h6>
+              <div class="col-12 col-md-4">
+                <div class="card st-dash-card h-100">
+                    <div class="card-header border-0 d-flex justify-content-between align-items-center">
+                        <h6 class="card-title mb-0 small fw-bold"><i class="fi fi-rr-calendar-clock me-1 text-primary"></i> Attendance</h6>
                         @if($attendance)
                         <span class="badge bg-{{ $currentlyIn ? 'success' : ($attendance->check_out ? 'secondary' : 'warning') }}-subtle text-{{ $currentlyIn ? 'success' : ($attendance->check_out ? 'secondary' : 'warning') }}">
                             {{ $currentlyIn ? 'Working' : ($attendance->check_out ? 'Completed' : 'On Break') }}
@@ -150,7 +153,7 @@
                         <span class="badge bg-secondary-subtle text-secondary">Not Checked In</span>
                         @endif
                     </div>
-                    <div class="card-body pb-2 d-flex flex-column">
+                    <div class="card-body pt-1 pb-2 d-flex flex-column gap-2">
 
                         {{-- Worked time --}}
                         @if($attendance && ($attendance->worked_minutes ?? 0) > 0)
@@ -158,7 +161,7 @@
                             $wh = floor($attendance->worked_minutes / 60);
                             $wm = $attendance->worked_minutes % 60;
                         @endphp
-                        <div class="rounded-3 p-2 mb-3 text-center bg-success-subtle text-success border border-success border-opacity-25 tabular-nums">
+                        <div class="rounded-3 px-2 py-1 text-center bg-success-subtle text-success border border-success border-opacity-25 tabular-nums small">
                             <i class="fi fi-rr-clock me-1"></i>
                             <strong>{{ sprintf('%02d:%02d', $wh, $wm) }}</strong> worked today
                         </div>
@@ -166,13 +169,13 @@
 
                         {{-- Punch timeline --}}
                         @if($todayPunches->count())
-                        <div class="mb-3 rounded-3 p-2 border" style="background: var(--st-surface-subtle); max-height: 135px; overflow-y: auto;">
+                        <div class="rounded-3 px-2 py-1 border" style="background: var(--st-surface-subtle); max-height: 92px; overflow-y: auto;">
                             @foreach($todayPunches as $punch)
                             <div class="d-flex align-items-center gap-2 py-1">
-                                <span class="badge bg-{{ $punch->type === 'in' ? 'success' : 'danger' }}-subtle text-{{ $punch->type === 'in' ? 'success' : 'danger' }}" style="width:40px;font-size:.68rem;">{{ strtoupper($punch->type) }}</span>
-                                <span class="small fw-semibold tabular-nums" style="color: var(--st-text);">{{ $punch->punched_at->format('H:i') }}</span>
+                                <span class="badge bg-{{ $punch->type === 'in' ? 'success' : 'danger' }}-subtle text-{{ $punch->type === 'in' ? 'success' : 'danger' }}" style="width:36px;font-size:.65rem;">{{ strtoupper($punch->type) }}</span>
+                                <span class="small fw-semibold tabular-nums" style="color: var(--st-text); font-size:.78rem;">{{ $punch->punched_at->format('H:i') }}</span>
                                 @if($punch->note)
-                                <span class="text-muted small text-truncate">&mdash; {{ $punch->labelForNote() }}</span>
+                                <span class="text-muted text-truncate" style="font-size:.72rem;">&mdash; {{ $punch->labelForNote() }}</span>
                                 @endif
                             </div>
                             @endforeach
@@ -183,149 +186,150 @@
                         <div class="mt-auto">
                         @if(!$attendance || !$currentlyIn)
                             @if(!$attendance)
-                                <p class="text-muted small mb-2">Ready to start your day? Clock in below.</p>
+                                <div class="text-muted mb-2" style="font-size:.78rem;">Ready to start your day? Clock in below.</div>
                                 <form action="{{ route('attendance.check-in') }}" method="POST" class="js-attendance-form">
                                     @csrf
                                     <input type="hidden" name="latitude">
                                     <input type="hidden" name="longitude">
-                                    <button type="submit" class="btn btn-success w-100" data-label="Check In">
+                                    <button type="submit" class="btn btn-success btn-sm w-100" data-label="Check In">
                                         <i class="fi fi-rr-sign-in me-1"></i> Check In
                                     </button>
                                 </form>
                             @elseif(!$currentlyIn && !$attendance->check_out)
-                                <p class="text-muted small mb-2">You are currently on a break.</p>
+                                <div class="text-muted mb-2" style="font-size:.78rem;">Currently on break.</div>
                                 <form action="{{ route('attendance.check-in') }}" method="POST" class="js-attendance-form">
                                     @csrf
                                     <input type="hidden" name="latitude">
                                     <input type="hidden" name="longitude">
                                     <input type="hidden" name="note" value="">
-                                    <button type="submit" class="btn btn-success w-100 mb-2" data-label="Check In">
+                                    <button type="submit" class="btn btn-success btn-sm w-100" data-label="Check In">
                                         <i class="fi fi-rr-sign-in me-1"></i> Resume Work
                                     </button>
                                 </form>
                             @endif
                         @else
-                            <div class="d-flex gap-2 flex-wrap">
-                                <form action="{{ route('attendance.check-out') }}" method="POST" class="js-attendance-form flex-fill">
-                                    @csrf
-                                    <input type="hidden" name="latitude">
-                                    <input type="hidden" name="longitude">
-                                    <input type="hidden" name="note" value="">
-                                    <button type="submit" class="btn btn-danger w-100 btn-sm" data-label="Check Out">
-                                        <i class="fi fi-rr-sign-out me-1"></i> Check Out
-                                    </button>
-                                </form>
-                            </div>
+                            <form action="{{ route('attendance.check-out') }}" method="POST" class="js-attendance-form">
+                                @csrf
+                                <input type="hidden" name="latitude">
+                                <input type="hidden" name="longitude">
+                                <input type="hidden" name="note" value="">
+                                <button type="submit" class="btn btn-danger w-100 btn-sm" data-label="Check Out">
+                                    <i class="fi fi-rr-sign-out me-1"></i> Check Out
+                                </button>
+                            </form>
                             <div class="mt-2 pt-2 border-top">
-                                <div class="text-muted mb-1" style="font-size:.72rem;">Step away for a break:</div>
-                                <div class="d-flex gap-1 flex-wrap">
-                                    <form action="{{ route('attendance.check-out') }}" method="POST" class="js-attendance-form flex-fill">
-                                        @csrf
-                                        <input type="hidden" name="latitude">
-                                        <input type="hidden" name="longitude">
-                                        <input type="hidden" name="note" value="lunch">
-                                        <button type="submit" class="btn btn-outline-warning btn-sm w-100" data-label="Lunch Out">
-                                            <i class="fi fi-rr-utensils"></i> Lunch
-                                        </button>
-                                    </form>
-                                    <form action="{{ route('attendance.check-out') }}" method="POST" class="js-attendance-form flex-fill">
-                                        @csrf
-                                        <input type="hidden" name="latitude">
-                                        <input type="hidden" name="longitude">
-                                        <input type="hidden" name="note" value="tea_break">
-                                        <button type="submit" class="btn btn-outline-secondary btn-sm w-100" data-label="Tea Break Out">
-                                            <i class="fi fi-rr-mug-hot"></i> Tea
-                                        </button>
-                                    </form>
-                                    <form action="{{ route('attendance.check-out') }}" method="POST" class="js-attendance-form flex-fill">
-                                        @csrf
-                                        <input type="hidden" name="latitude">
-                                        <input type="hidden" name="longitude">
-                                        <input type="hidden" name="note" value="personal">
-                                        <button type="submit" class="btn btn-outline-secondary btn-sm w-100" data-label="Personal Out">
-                                            <i class="fi fi-rr-person-walking"></i> Break
-                                        </button>
-                                    </form>
+                                <div class="row g-1">
+                                    <div class="col-4">
+                                        <form action="{{ route('attendance.check-out') }}" method="POST" class="js-attendance-form">
+                                            @csrf
+                                            <input type="hidden" name="latitude">
+                                            <input type="hidden" name="longitude">
+                                            <input type="hidden" name="note" value="lunch">
+                                            <button type="submit" class="btn btn-outline-warning btn-sm w-100 px-1" style="font-size:.74rem;" data-label="Lunch Out">
+                                                <i class="fi fi-rr-utensils"></i> Lunch
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <div class="col-4">
+                                        <form action="{{ route('attendance.check-out') }}" method="POST" class="js-attendance-form">
+                                            @csrf
+                                            <input type="hidden" name="latitude">
+                                            <input type="hidden" name="longitude">
+                                            <input type="hidden" name="note" value="tea_break">
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm w-100 px-1" style="font-size:.74rem;" data-label="Tea Break Out">
+                                                <i class="fi fi-rr-mug-hot"></i> Tea
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <div class="col-4">
+                                        <form action="{{ route('attendance.check-out') }}" method="POST" class="js-attendance-form">
+                                            @csrf
+                                            <input type="hidden" name="latitude">
+                                            <input type="hidden" name="longitude">
+                                            <input type="hidden" name="note" value="personal">
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm w-100 px-1" style="font-size:.74rem;" data-label="Personal Out">
+                                                <i class="fi fi-rr-person-walking"></i> Break
+                                            </button>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
                         @endif
 
                         @if($geofenceEnabled ?? false)
-                        <div class="small text-muted mt-2" id="attendance-location-status" aria-live="polite">
+                        <div class="text-muted mt-1" id="attendance-location-status" aria-live="polite" style="font-size:.74rem;">
                             <i class="fi fi-rr-marker me-1"></i> Location verified on clock in/out.
                         </div>
                         @endif
                         </div>
                     </div>
-                    <div class="card-footer border-0 pt-2">
+                    <div class="card-footer border-0">
                         <a href="{{ route('staff.attendance.index') }}" class="btn btn-sm btn-outline-secondary w-100">View Full Attendance</a>
                     </div>
                 </div>
               </div>
 
               {{-- Leave Balances --}}
-              <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-header border-0 pb-2 d-flex justify-content-between align-items-center">
-                        <h6 class="card-title mb-0"><i class="fi fi-rr-calendar-minus me-1 text-warning"></i> Leave Balance</h6>
+              <div class="col-12 col-sm-6 col-md-4">
+                <div class="card st-dash-card h-100">
+                    <div class="card-header border-0 d-flex justify-content-between align-items-center">
+                        <h6 class="card-title mb-0 small fw-bold"><i class="fi fi-rr-calendar-minus me-1 text-warning"></i> Leave Balance</h6>
                         <span class="badge bg-secondary-subtle text-secondary tabular-nums">{{ now()->year }}</span>
                     </div>
                     <div class="card-body p-0">
                         @forelse($leaveBalances as $balance)
                         <div class="px-3 py-2 border-top">
                             <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="small fw-semibold" style="color: var(--st-text);">{{ $balance->leaveType?->name ?? 'Leave' }}</span>
-                                <span class="small text-muted tabular-nums">{{ number_format($balance->available_balance, 1) }} / {{ number_format(($balance->opening_balance + $balance->carry_forward_days + $balance->accrued_days), 1) }} d</span>
+                                <span class="fw-semibold text-truncate" style="color: var(--st-text); font-size:.8rem;">{{ $balance->leaveType?->name ?? 'Leave' }}</span>
+                                <span class="text-muted tabular-nums flex-shrink-0 ms-2" style="font-size:.75rem;">{{ number_format($balance->available_balance, 1) }} / {{ number_format(($balance->opening_balance + $balance->carry_forward_days + $balance->accrued_days), 1) }} d</span>
                             </div>
                             @php
                                 $total = ($balance->opening_balance + $balance->carry_forward_days + $balance->accrued_days);
                                 $pct = $total > 0 ? min(100, round($balance->available_balance / $total * 100)) : 0;
                                 $barColor = $pct > 50 ? 'success' : ($pct > 20 ? 'warning' : 'danger');
                             @endphp
-                            <div class="progress rounded-pill" style="height:5px;">
+                            <div class="progress rounded-pill" style="height:4px;">
                                 <div class="progress-bar bg-{{ $barColor }}" style="width:{{ $pct }}%"></div>
                             </div>
                         </div>
                         @empty
-                        <div class="text-center text-muted py-5 small">No leave balances for {{ now()->year }}.</div>
+                        <div class="text-center text-muted py-3 px-3 small border-top">No leave balances for {{ now()->year }}.</div>
                         @endforelse
                     </div>
-                    @if($leaveBalances->isNotEmpty())
-                    <div class="card-footer border-0 pt-2">
+                    <div class="card-footer border-0 mt-auto">
                         <a href="{{ route('staff.leaves.create') }}" class="btn btn-sm btn-outline-primary w-100">Apply for Leave</a>
                     </div>
-                    @endif
                 </div>
               </div>
 
               {{-- Today's Time / Running Timer --}}
-              <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-header border-0 pb-2 d-flex justify-content-between align-items-center">
-                        <h6 class="card-title mb-0"><i class="fi fi-rr-clock me-1 text-info"></i> Today's Time</h6>
+              <div class="col-12 col-sm-6 col-md-4">
+                <div class="card st-dash-card h-100">
+                    <div class="card-header border-0 d-flex justify-content-between align-items-center">
+                        <h6 class="card-title mb-0 small fw-bold"><i class="fi fi-rr-clock me-1 text-info"></i> Today's Time</h6>
                         @if($runningTimer)
                         <span class="badge bg-success-subtle text-success d-inline-flex align-items-center gap-1">
                             <span class="st-pulse-dot bg-success" style="width:6px;height:6px;"></span> Live
                         </span>
                         @endif
                     </div>
-                    <div class="card-body d-flex flex-column justify-content-between">
+                    <div class="card-body pt-1 pb-2 d-flex flex-column justify-content-between gap-2">
                         @php
                             $loggedH = floor($todayLoggedMinutes / 60);
                             $loggedM = $todayLoggedMinutes % 60;
                         @endphp
-                        <div class="text-center py-2 rounded-3 border mb-3" style="background: var(--st-surface-subtle);">
-                            <div class="fs-2 fw-bold text-primary tabular-nums lh-sm">{{ sprintf('%02d', $loggedH) }}:{{ sprintf('%02d', $loggedM) }}</div>
-                            <div class="text-muted small">hours logged today</div>
+                        <div class="d-flex align-items-center justify-content-between px-3 py-2 rounded-3 border" style="background: var(--st-surface-subtle);">
+                            <span class="text-muted small">Logged Today</span>
+                            <span class="fs-4 fw-bold text-primary tabular-nums lh-1">{{ sprintf('%02d', $loggedH) }}:{{ sprintf('%02d', $loggedM) }}</span>
                         </div>
 
                         @if($runningTimer)
-                        <div class="rounded-3 p-2 mb-3 bg-success-subtle border border-success border-opacity-25">
+                        <div class="rounded-3 p-2 bg-success-subtle border border-success border-opacity-25">
                             <div class="d-flex align-items-center gap-2">
                                 <span class="st-pulse-dot bg-success flex-shrink-0"></span>
                                 <div class="flex-grow-1 min-w-0">
                                     <div class="small fw-semibold text-truncate" style="color: var(--st-text);">{{ $runningTimer->trackable?->title ?? 'Timer Running' }}</div>
-                                    <div class="text-muted tabular-nums" style="font-size:.72rem;">Started {{ $runningTimer->start_time->format('H:i') }}</div>
+                                    <div class="text-muted tabular-nums" style="font-size:.7rem;">Started {{ $runningTimer->start_time->format('H:i') }}</div>
                                 </div>
                             </div>
                         </div>
@@ -333,23 +337,24 @@
                             <i class="fi fi-rr-stop me-1"></i> Stop Timer
                         </button>
                         @else
-                        <div class="text-center text-muted small py-2">No active timer running. Start one from Tasks or Bugs.</div>
+                        <div class="text-center text-muted py-2" style="font-size:.78rem;">No active timer running. Start one from Tasks or Bugs.</div>
                         @endif
                     </div>
-                    <div class="card-footer border-0 pt-2">
+                    <div class="card-footer border-0 mt-auto">
                         <a href="{{ route('staff.time-log.index') }}" class="btn btn-sm btn-outline-secondary w-100">View Time Log</a>
                     </div>
                 </div>
               </div>
             </div>
 
-            <div class="row g-3">
+            {{-- ── Tasks & Bugs Row ────────────────────────────────────────────── --}}
+            <div class="row g-2">
               {{-- Pending tasks --}}
-              <div class="col-md-6">
-                <div class="card h-100">
-                    <div class="card-header border-0 pb-2 d-flex justify-content-between align-items-center">
-                        <h6 class="card-title mb-0"><i class="fi fi-rr-list-check me-1 text-primary"></i> My Pending Tasks</h6>
-                        <a href="{{ route('staff.tasks.index') }}" class="btn btn-sm btn-link text-decoration-none">View All</a>
+              <div class="col-12 col-md-6">
+                <div class="card st-dash-card h-100">
+                    <div class="card-header border-0 d-flex justify-content-between align-items-center">
+                        <h6 class="card-title mb-0 small fw-bold"><i class="fi fi-rr-list-check me-1 text-primary"></i> My Pending Tasks</h6>
+                        <a href="{{ route('staff.tasks.index') }}" class="btn btn-sm btn-link p-0 text-decoration-none" style="font-size:.78rem;">View All</a>
                     </div>
                     <div class="card-body p-0">
                         @if(count($pendingTasks) > 0)
@@ -358,17 +363,17 @@
                             <li class="list-group-item px-3 py-2">
                                 <div class="d-flex justify-content-between align-items-center gap-2">
                                     <div class="min-w-0">
-                                        <div class="fw-semibold small text-truncate" style="color: var(--st-text);">{{ $task->title }}</div>
-                                        <div class="text-muted tabular-nums" style="font-size:.72rem;">Due: {{ $task->due_date ?? 'No due date' }}</div>
+                                        <div class="fw-semibold text-truncate" style="color: var(--st-text); font-size:.82rem;">{{ $task->title }}</div>
+                                        <div class="text-muted tabular-nums" style="font-size:.7rem;">Due: {{ $task->due_date ?? 'No due date' }}</div>
                                     </div>
-                                    <span class="badge bg-info-subtle text-info flex-shrink-0">{{ ucfirst(str_replace('_', ' ', $task->status)) }}</span>
+                                    <span class="badge bg-info-subtle text-info flex-shrink-0" style="font-size:.68rem;">{{ ucfirst(str_replace('_', ' ', $task->status)) }}</span>
                                 </div>
                             </li>
                             @endforeach
                         </ul>
                         @else
-                        <div class="text-muted text-center py-5 small">
-                          <i class="fi fi-rr-check-circle fs-4 d-block mb-1 opacity-50"></i>
+                        <div class="text-muted text-center py-3 px-3 border-top small">
+                          <i class="fi fi-rr-check-circle me-1 opacity-50"></i>
                           You're all caught up on tasks.
                         </div>
                         @endif
@@ -377,11 +382,11 @@
               </div>
 
               {{-- Assigned bugs --}}
-              <div class="col-md-6">
-                <div class="card h-100">
-                    <div class="card-header border-0 pb-2 d-flex justify-content-between align-items-center">
-                        <h6 class="card-title mb-0"><i class="fi fi-rr-bug me-1 text-danger"></i> Assigned Bugs</h6>
-                        <a href="{{ route('staff.bugs.index') }}" class="btn btn-sm btn-link text-decoration-none">View All</a>
+              <div class="col-12 col-md-6">
+                <div class="card st-dash-card h-100">
+                    <div class="card-header border-0 d-flex justify-content-between align-items-center">
+                        <h6 class="card-title mb-0 small fw-bold"><i class="fi fi-rr-bug me-1 text-danger"></i> Assigned Bugs</h6>
+                        <a href="{{ route('staff.bugs.index') }}" class="btn btn-sm btn-link p-0 text-decoration-none" style="font-size:.78rem;">View All</a>
                     </div>
                     <div class="card-body p-0">
                         @if(count($assignedBugs) > 0)
@@ -390,20 +395,20 @@
                             <li class="list-group-item px-3 py-2">
                                 <div class="d-flex justify-content-between align-items-center gap-2">
                                     <div class="min-w-0">
-                                        <div class="fw-semibold small text-truncate" style="color: var(--st-text);">{{ $bug->title }}</div>
-                                        <div class="text-muted" style="font-size:.72rem;">Severity: {{ ucfirst($bug->severity) }}</div>
+                                        <div class="fw-semibold text-truncate" style="color: var(--st-text); font-size:.82rem;">{{ $bug->title }}</div>
+                                        <div class="text-muted" style="font-size:.7rem;">Severity: {{ ucfirst($bug->severity) }}</div>
                                     </div>
                                     @php
                                     $bc = ['open'=>'danger','in_progress'=>'warning','resolved'=>'info'][$bug->status] ?? 'secondary';
                                     @endphp
-                                    <span class="badge bg-{{ $bc }}-subtle text-{{ $bc }} flex-shrink-0">{{ ucfirst(str_replace('_',' ',$bug->status)) }}</span>
+                                    <span class="badge bg-{{ $bc }}-subtle text-{{ $bc }} flex-shrink-0" style="font-size:.68rem;">{{ ucfirst(str_replace('_',' ',$bug->status)) }}</span>
                                 </div>
                             </li>
                             @endforeach
                         </ul>
                         @else
-                        <div class="text-muted text-center py-5 small">
-                          <i class="fi fi-rr-shield-check fs-4 d-block mb-1 opacity-50"></i>
+                        <div class="text-muted text-center py-3 px-3 border-top small">
+                          <i class="fi fi-rr-shield-check me-1 opacity-50"></i>
                           No active bugs assigned.
                         </div>
                         @endif
@@ -414,80 +419,90 @@
           </div>
 
           {{-- ── Right Rail: Announcements, Celebrations, Quick Links ─────────── --}}
-          <div class="col-xxl-3">
+          <div class="col-12 col-xl-4 col-xxl-3">
             {{-- Announcements --}}
-            <div class="card mb-3">
-              <div class="card-header border-0 pb-2 d-flex justify-content-between align-items-center">
-                <h6 class="card-title mb-0"><i class="fi fi-rr-megaphone me-1 text-primary"></i> Announcements</h6>
+            <div class="card st-dash-card mb-2">
+              <div class="card-header border-0 d-flex justify-content-between align-items-center">
+                <h6 class="card-title mb-0 small fw-bold"><i class="fi fi-rr-megaphone me-1 text-primary"></i> Announcements</h6>
                 @if($u->isAdmin())
-                <a href="{{ route('admin.announcements.create') }}" class="btn btn-sm btn-link text-decoration-none">New</a>
+                <a href="{{ route('admin.announcements.create') }}" class="btn btn-sm btn-link p-0 text-decoration-none" style="font-size:.78rem;">New</a>
                 @endif
               </div>
               <div class="card-body p-0">
                 @forelse($announcements as $announcement)
-                <div class="p-3 border-top">
-                  <div class="fw-semibold small" style="color: var(--st-text);">{{ $announcement->title }}</div>
-                  <div class="text-muted mt-1" style="font-size: 0.76rem;">{{ Str::limit($announcement->body, 100) }}</div>
-                  <div class="text-muted mt-1" style="font-size: 0.68rem;">{{ $announcement->created_at->diffForHumans() }}</div>
+                <div class="px-3 py-2 border-top">
+                  <div class="d-flex justify-content-between align-items-baseline gap-2">
+                    <div class="fw-semibold text-truncate" style="color: var(--st-text); font-size:.82rem;">{{ $announcement->title }}</div>
+                    <span class="text-muted flex-shrink-0" style="font-size: 0.68rem;">{{ $announcement->created_at->diffForHumans(null, true) }}</span>
+                  </div>
+                  <div class="text-muted mt-1" style="font-size: 0.74rem;">{{ Str::limit($announcement->body, 85) }}</div>
                 </div>
                 @empty
-                <div class="p-4 text-center text-muted small border-top">No announcements yet.</div>
+                <div class="py-3 px-3 text-center text-muted small border-top">No announcements yet.</div>
                 @endforelse
               </div>
               @if($u->isAdmin())
-              <div class="card-footer pt-2 border-0">
+              <div class="card-footer border-0">
                 <a href="{{ route('admin.announcements.index') }}" class="btn btn-outline-secondary w-100 btn-sm">Manage Announcements</a>
               </div>
               @endif
             </div>
 
             {{-- Celebrations --}}
-            <div class="card mb-3">
-              <div class="card-header border-0 pb-2 d-flex justify-content-between align-items-center">
-                <h6 class="card-title mb-0">Celebrations This Week</h6>
-                <a href="{{ route('people.directory') }}" class="btn btn-sm btn-link text-decoration-none">Directory</a>
+            <div class="card st-dash-card mb-2">
+              <div class="card-header border-0 d-flex justify-content-between align-items-center">
+                <h6 class="card-title mb-0 small fw-bold">Celebrations This Week</h6>
+                <a href="{{ route('people.directory') }}" class="btn btn-sm btn-link p-0 text-decoration-none" style="font-size:.78rem;">Directory</a>
               </div>
               <div class="card-body p-0 border-top">
-                @include('people._celebrations', ['celebrations' => $celebrations ?? collect(), 'emptyText' => 'No birthdays or work anniversaries in the next 7 days.'])
+                @include('people._celebrations', ['celebrations' => $celebrations ?? collect(), 'emptyText' => 'No birthdays or anniversaries in the next 7 days.'])
               </div>
             </div>
 
-            {{-- Quick links --}}
-            <div class="card">
-              <div class="card-header border-0 pb-2">
-                <h6 class="card-title mb-0">Quick Links</h6>
+            {{-- Compact Quick Links Grid --}}
+            <div class="card st-dash-card">
+              <div class="card-header border-0">
+                <h6 class="card-title mb-0 small fw-bold">Quick Links</h6>
               </div>
-              <div class="card-body p-0">
-                <a href="{{ route('staff.leaves.create') }}" class="d-flex align-items-center gap-2 px-3 py-2 border-top text-decoration-none" style="color: var(--st-text);">
-                  <i class="fi fi-rr-calendar-minus text-warning"></i>
-                  <span class="small fw-medium">Apply for Leave</span>
-                  <i class="fi fi-rr-angle-small-right ms-auto text-muted"></i>
-                </a>
-                <a href="{{ route('staff.time-log.index') }}" class="d-flex align-items-center gap-2 px-3 py-2 border-top text-decoration-none" style="color: var(--st-text);">
-                  <i class="fi fi-rr-clock text-primary"></i>
-                  <span class="small fw-medium">Log Time</span>
-                  <i class="fi fi-rr-angle-small-right ms-auto text-muted"></i>
-                </a>
-                <a href="{{ route('staff.daily-status-reports.create') }}" class="d-flex align-items-center gap-2 px-3 py-2 border-top text-decoration-none" style="color: var(--st-text);">
-                  <i class="fi fi-rr-document text-info"></i>
-                  <span class="small fw-medium">Submit DSR</span>
-                  <i class="fi fi-rr-angle-small-right ms-auto text-muted"></i>
-                </a>
-                <a href="{{ route('staff.bugs.create') }}" class="d-flex align-items-center gap-2 px-3 py-2 border-top text-decoration-none" style="color: var(--st-text);">
-                  <i class="fi fi-rr-bug text-danger"></i>
-                  <span class="small fw-medium">Report a Bug</span>
-                  <i class="fi fi-rr-angle-small-right ms-auto text-muted"></i>
-                </a>
-                <a href="{{ route('staff.payslips.index') }}" class="d-flex align-items-center gap-2 px-3 py-2 border-top text-decoration-none" style="color: var(--st-text);">
-                  <i class="fi fi-rr-money text-success"></i>
-                  <span class="small fw-medium">My Payslips</span>
-                  <i class="fi fi-rr-angle-small-right ms-auto text-muted"></i>
-                </a>
-                <a href="{{ route('chat.index') }}" class="d-flex align-items-center gap-2 px-3 py-2 border-top text-decoration-none" style="color: var(--st-text);">
-                  <i class="fi fi-rr-comment-alt text-primary"></i>
-                  <span class="small fw-medium">Open Chat</span>
-                  <i class="fi fi-rr-angle-small-right ms-auto text-muted"></i>
-                </a>
+              <div class="card-body pt-1 border-top">
+                <div class="row g-2">
+                  <div class="col-6">
+                    <a href="{{ route('staff.leaves.create') }}" class="d-flex align-items-center gap-2 p-2 rounded-3 border text-decoration-none" style="color: var(--st-text); background: var(--st-surface-subtle);">
+                      <i class="fi fi-rr-calendar-minus text-warning"></i>
+                      <span class="fw-medium text-truncate" style="font-size:.78rem;">Apply Leave</span>
+                    </a>
+                  </div>
+                  <div class="col-6">
+                    <a href="{{ route('staff.time-log.index') }}" class="d-flex align-items-center gap-2 p-2 rounded-3 border text-decoration-none" style="color: var(--st-text); background: var(--st-surface-subtle);">
+                      <i class="fi fi-rr-clock text-primary"></i>
+                      <span class="fw-medium text-truncate" style="font-size:.78rem;">Log Time</span>
+                    </a>
+                  </div>
+                  <div class="col-6">
+                    <a href="{{ route('staff.daily-status-reports.create') }}" class="d-flex align-items-center gap-2 p-2 rounded-3 border text-decoration-none" style="color: var(--st-text); background: var(--st-surface-subtle);">
+                      <i class="fi fi-rr-document text-info"></i>
+                      <span class="fw-medium text-truncate" style="font-size:.78rem;">Submit DSR</span>
+                    </a>
+                  </div>
+                  <div class="col-6">
+                    <a href="{{ route('staff.bugs.create') }}" class="d-flex align-items-center gap-2 p-2 rounded-3 border text-decoration-none" style="color: var(--st-text); background: var(--st-surface-subtle);">
+                      <i class="fi fi-rr-bug text-danger"></i>
+                      <span class="fw-medium text-truncate" style="font-size:.78rem;">Report Bug</span>
+                    </a>
+                  </div>
+                  <div class="col-6">
+                    <a href="{{ route('staff.payslips.index') }}" class="d-flex align-items-center gap-2 p-2 rounded-3 border text-decoration-none" style="color: var(--st-text); background: var(--st-surface-subtle);">
+                      <i class="fi fi-rr-money text-success"></i>
+                      <span class="fw-medium text-truncate" style="font-size:.78rem;">Payslips</span>
+                    </a>
+                  </div>
+                  <div class="col-6">
+                    <a href="{{ route('chat.index') }}" class="d-flex align-items-center gap-2 p-2 rounded-3 border text-decoration-none" style="color: var(--st-text); background: var(--st-surface-subtle);">
+                      <i class="fi fi-rr-comment-alt text-primary"></i>
+                      <span class="fw-medium text-truncate" style="font-size:.78rem;">Open Chat</span>
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

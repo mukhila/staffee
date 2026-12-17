@@ -102,7 +102,9 @@
   @stack('styles')
 </head>
 
-<body>
+<body data-auth-user-id="{{ Auth::id() }}"
+      data-chat-unread-url="{{ Auth::check() ? route('chat.unread-count') : '' }}"
+      data-chat-index-url="{{ Auth::check() ? route('chat.index') : '' }}">
   <div class="page-layout">
 
     @include('layouts.partials.header')

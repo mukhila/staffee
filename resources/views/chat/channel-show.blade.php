@@ -262,27 +262,44 @@ document.getElementById('msgInput').addEventListener('keydown', function (e) {
     }
 });
 
-// Real-time: subscribe via Laravel Echo (Reverb)
-if (window.Echo) {
-    window.Echo.private('chat-channel.{{ $channel->id }}')
-        .listen('ChannelMessageSent', (e) => {
-            if (e.message && e.message.user_id !== authId) {
-                appendMessage(e.message);
-            }
-        });
-} else {
-    // Fallback: poll every 5 seconds if Echo not initialised (Reverb not running)
-    setInterval(() => {
-        fetch('{{ route("chat.channels.messages", $channel) }}?after=' + lastId)
-            .then(r => r.json())
-            .then(msgs => {
-                msgs.filter(m => m.id > lastId && m.user_id !== authId).forEach(m => {
+// Real-time: subscribe via Laravel Echo (Reverb) AND keep a lightweight polling fallback
+function pollChannelMessages() {
+    if (document.hidden) return;
+    fetch('{{ route("chat.channels.messages", $channel) }}?after=' + lastId, {
+        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+    })
+        .then(r => (r.ok ? r.json() : []))
+        .then(msgs => {
+            if (!Array.isArray(msgs) || !msgs.length) return;
+            let gotIncoming = false;
+            msgs.filter(m => m.id > lastId && m.user_id !== authId).forEach(m => {
+                if (!document.getElementById('message-' + m.id)) {
                     appendMessage(m);
-                    lastId = m.id;
-                });
-                if (msgs.length) lastId = Math.max(lastId, msgs[msgs.length - 1].id);
+                    gotIncoming = true;
+                }
+                lastId = Math.max(lastId, m.id);
             });
-    }, 5000);
+            if (gotIncoming) {
+                window.StaffeeChatNotify?.playSound(false);
+            }
+            lastId = Math.max(lastId, msgs[msgs.length - 1].id);
+        })
+        .catch(() => {});
 }
+
+if (window.Echo) {
+    try {
+        window.Echo.private('chat-channel.{{ $channel->id }}')
+            .listen('ChannelMessageSent', (e) => {
+                if (e.message && e.message.user_id !== authId && !document.getElementById('message-' + e.message.id)) {
+                    appendMessage(e.message);
+                    lastId = Math.max(lastId, e.message.id);
+                    window.StaffeeChatNotify?.playSound(false);
+                }
+            });
+    } catch {}
+}
+
+setInterval(pollChannelMessages, 4000);
 </script>
 </x-app-layout>
