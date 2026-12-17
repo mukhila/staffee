@@ -37,7 +37,7 @@ class Attendance extends Model
 
     public function punches()
     {
-        return $this->hasMany(AttendancePunch::class)->orderBy('punched_at');
+        return $this->hasMany(AttendancePunch::class)->orderBy('punched_at')->orderBy('id');
     }
 
     public function getWorkedHoursAttribute(): float
@@ -48,7 +48,7 @@ class Attendance extends Model
     /** True if the latest punch for this record is an 'in' (employee is currently at work). */
     public function isCurrentlyIn(): bool
     {
-        $last = $this->punches()->latest('punched_at')->first();
+        $last = $this->punches()->reorder()->latest('punched_at')->latest('id')->first();
         return $last && $last->type === 'in';
     }
 

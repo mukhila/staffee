@@ -26,7 +26,9 @@ class AttendanceController extends Controller
             return redirect()->back()->with('error', $e->getMessage());
         }
 
-        $msg = $note ? 'Checked in after ' . str_replace('_', ' ', $note) . '.' : 'Checked in successfully.';
+        $msg = $note
+            ? 'Checked in (' . ucwords(str_replace('_', ' ', $note)) . ').'
+            : 'Checked in successfully.';
         return redirect()->back()->with('success', $msg);
     }
 

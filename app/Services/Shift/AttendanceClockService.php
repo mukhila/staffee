@@ -51,11 +51,19 @@ class AttendanceClockService
                 'check_in_distance_m'  => $location['distance_m'] ?? null,
             ]);
         } else {
-            // Returning from a break — last punch must be 'out'
-            $lastPunch = $attendance->punches()->latest('punched_at')->first();
+            // Returning from a break, client visit, or earlier check-out — last punch must be 'out'
+            $lastPunch = $attendance->punches()->reorder()->latest('punched_at')->latest('id')->first();
             if ($lastPunch && $lastPunch->type === 'in') {
                 throw new InvalidArgumentException('You are already checked in.');
             }
+
+            // Re-open the active work session until the next check-out
+            $attendance->update([
+                'check_out'            => null,
+                'check_out_latitude'   => null,
+                'check_out_longitude'  => null,
+                'check_out_distance_m' => null,
+            ]);
         }
 
         AttendancePunch::create([
@@ -80,7 +88,7 @@ class AttendanceClockService
             throw new InvalidArgumentException('You have not checked in today.');
         }
 
-        $lastPunch = $attendance->punches()->latest('punched_at')->first();
+        $lastPunch = $attendance->punches()->reorder()->latest('punched_at')->latest('id')->first();
         if (!$lastPunch || $lastPunch->type === 'out') {
             throw new InvalidArgumentException('You have not checked in yet (or already checked out).');
         }

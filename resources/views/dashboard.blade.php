@@ -141,29 +141,58 @@
             <div class="row g-2 mb-2">
 
               {{-- Attendance card --}}
+              @php
+                $lastPunch = $todayPunches->last();
+                $attStatusLabel = 'Not Checked In';
+                $attStatusClass = 'secondary';
+                if ($attendance) {
+                    if ($currentlyIn) {
+                        $attStatusLabel = 'Working';
+                        $attStatusClass = 'success';
+                    } elseif ($lastPunch?->note === 'client_visit') {
+                        $attStatusLabel = 'Client Visit';
+                        $attStatusClass = 'info';
+                    } elseif ($lastPunch?->note === 'urgent') {
+                        $attStatusLabel = 'Urgent Out';
+                        $attStatusClass = 'warning';
+                    } elseif (in_array($lastPunch?->note, ['lunch', 'tea_break', 'personal'], true)) {
+                        $attStatusLabel = 'On Break';
+                        $attStatusClass = 'warning';
+                    } else {
+                        $attStatusLabel = 'Checked Out';
+                        $attStatusClass = 'secondary';
+                    }
+                }
+              @endphp
               <div class="col-12 col-md-4">
                 <div class="card st-dash-card h-100">
                     <div class="card-header border-0 d-flex justify-content-between align-items-center">
                         <h6 class="card-title mb-0 small fw-bold"><i class="fi fi-rr-calendar-clock me-1 text-primary"></i> Attendance</h6>
-                        @if($attendance)
-                        <span class="badge bg-{{ $currentlyIn ? 'success' : ($attendance->check_out ? 'secondary' : 'warning') }}-subtle text-{{ $currentlyIn ? 'success' : ($attendance->check_out ? 'secondary' : 'warning') }}">
-                            {{ $currentlyIn ? 'Working' : ($attendance->check_out ? 'Completed' : 'On Break') }}
+                        <span class="badge bg-{{ $attStatusClass }}-subtle text-{{ $attStatusClass }} d-inline-flex align-items-center gap-1">
+                            @if($currentlyIn)<span class="st-pulse-dot bg-success" style="width:6px;height:6px;"></span>@endif
+                            {{ $attStatusLabel }}
                         </span>
-                        @else
-                        <span class="badge bg-secondary-subtle text-secondary">Not Checked In</span>
-                        @endif
                     </div>
                     <div class="card-body pt-1 pb-2 d-flex flex-column gap-2">
 
-                        {{-- Worked time --}}
-                        @if($attendance && ($attendance->worked_minutes ?? 0) > 0)
+                        {{-- Worked time / live running attendance timer --}}
+                        @if($attendance && ($currentlyIn || ($attendance->worked_minutes ?? 0) > 0))
                         @php
-                            $wh = floor($attendance->worked_minutes / 60);
-                            $wm = $attendance->worked_minutes % 60;
+                            $baseSeconds = (int) (($attendance->worked_minutes ?? 0) * 60);
+                            $sessionStartTs = ($currentlyIn && $lastPunch) ? $lastPunch->punched_at->timestamp : null;
+                            $wh = floor(($attendance->worked_minutes ?? 0) / 60);
+                            $wm = ($attendance->worked_minutes ?? 0) % 60;
                         @endphp
-                        <div class="rounded-3 px-2 py-1 text-center bg-success-subtle text-success border border-success border-opacity-25 tabular-nums small">
+                        <div class="rounded-3 px-2 py-1 text-center {{ $currentlyIn ? 'bg-success-subtle text-success border-success' : 'bg-light text-secondary border-secondary' }} border border-opacity-25 tabular-nums small">
                             <i class="fi fi-rr-clock me-1"></i>
-                            <strong>{{ sprintf('%02d:%02d', $wh, $wm) }}</strong> worked today
+                            @if($currentlyIn && $sessionStartTs)
+                                <strong id="stAttendanceLiveTimer"
+                                        data-base-sec="{{ $baseSeconds }}"
+                                        data-start-ts="{{ $sessionStartTs }}">{{ sprintf('%02d:%02d:00', $wh, $wm) }}</strong>
+                                <span>worked today</span>
+                            @else
+                                <strong>{{ sprintf('%02d:%02d', $wh, $wm) }}</strong> worked today
+                            @endif
                         </div>
                         @endif
 
@@ -195,15 +224,17 @@
                                         <i class="fi fi-rr-sign-in me-1"></i> Check In
                                     </button>
                                 </form>
-                            @elseif(!$currentlyIn && !$attendance->check_out)
-                                <div class="text-muted mb-2" style="font-size:.78rem;">Currently on break.</div>
+                            @else
+                                <div class="text-muted mb-2" style="font-size:.76rem;">
+                                    Checked out{{ $lastPunch?->punched_at ? ' at ' . $lastPunch->punched_at->format('H:i') : '' }}{{ $lastPunch?->note ? ' (' . $lastPunch->labelForNote() . ')' : '' }}. Back at work?
+                                </div>
                                 <form action="{{ route('attendance.check-in') }}" method="POST" class="js-attendance-form">
                                     @csrf
                                     <input type="hidden" name="latitude">
                                     <input type="hidden" name="longitude">
                                     <input type="hidden" name="note" value="">
                                     <button type="submit" class="btn btn-success btn-sm w-100" data-label="Check In">
-                                        <i class="fi fi-rr-sign-in me-1"></i> Resume Work
+                                        <i class="fi fi-rr-sign-in me-1"></i> Check In Again
                                     </button>
                                 </form>
                             @endif
@@ -218,6 +249,30 @@
                                 </button>
                             </form>
                             <div class="mt-2 pt-2 border-top">
+                                <div class="row g-1 mb-1">
+                                    <div class="col-6">
+                                        <form action="{{ route('attendance.check-out') }}" method="POST" class="js-attendance-form">
+                                            @csrf
+                                            <input type="hidden" name="latitude">
+                                            <input type="hidden" name="longitude">
+                                            <input type="hidden" name="note" value="client_visit">
+                                            <button type="submit" class="btn btn-outline-info btn-sm w-100 px-1" style="font-size:.73rem;" data-label="Client Visit Out">
+                                                <i class="fi fi-rr-briefcase"></i> Client Visit
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <div class="col-6">
+                                        <form action="{{ route('attendance.check-out') }}" method="POST" class="js-attendance-form">
+                                            @csrf
+                                            <input type="hidden" name="latitude">
+                                            <input type="hidden" name="longitude">
+                                            <input type="hidden" name="note" value="urgent">
+                                            <button type="submit" class="btn btn-outline-warning btn-sm w-100 px-1" style="font-size:.73rem;" data-label="Urgent Work Out">
+                                                <i class="fi fi-rr-bolt"></i> Urgent Work
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
                                 <div class="row g-1">
                                     <div class="col-4">
                                         <form action="{{ route('attendance.check-out') }}" method="POST" class="js-attendance-form">
@@ -225,7 +280,7 @@
                                             <input type="hidden" name="latitude">
                                             <input type="hidden" name="longitude">
                                             <input type="hidden" name="note" value="lunch">
-                                            <button type="submit" class="btn btn-outline-warning btn-sm w-100 px-1" style="font-size:.74rem;" data-label="Lunch Out">
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm w-100 px-1" style="font-size:.72rem;" data-label="Lunch Out">
                                                 <i class="fi fi-rr-utensils"></i> Lunch
                                             </button>
                                         </form>
@@ -236,7 +291,7 @@
                                             <input type="hidden" name="latitude">
                                             <input type="hidden" name="longitude">
                                             <input type="hidden" name="note" value="tea_break">
-                                            <button type="submit" class="btn btn-outline-secondary btn-sm w-100 px-1" style="font-size:.74rem;" data-label="Tea Break Out">
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm w-100 px-1" style="font-size:.72rem;" data-label="Tea Break Out">
                                                 <i class="fi fi-rr-mug-hot"></i> Tea
                                             </button>
                                         </form>
@@ -247,7 +302,7 @@
                                             <input type="hidden" name="latitude">
                                             <input type="hidden" name="longitude">
                                             <input type="hidden" name="note" value="personal">
-                                            <button type="submit" class="btn btn-outline-secondary btn-sm w-100 px-1" style="font-size:.74rem;" data-label="Personal Out">
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm w-100 px-1" style="font-size:.72rem;" data-label="Personal Out">
                                                 <i class="fi fi-rr-person-walking"></i> Break
                                             </button>
                                         </form>
@@ -682,4 +737,30 @@ document.querySelectorAll('.js-attendance-form').forEach(function (form) {
 </script>
 @endpush
 @endif
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const liveEl = document.getElementById('stAttendanceLiveTimer');
+    if (!liveEl) return;
+
+    const baseSec = parseInt(liveEl.dataset.baseSec || '0', 10);
+    const startTs = parseInt(liveEl.dataset.startTs || '0', 10);
+    if (!startTs) return;
+
+    function tick() {
+        const nowTs = Math.floor(Date.now() / 1000);
+        const total = Math.max(0, baseSec + Math.max(0, nowTs - startTs));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        const pad = (n) => String(n).padStart(2, '0');
+        liveEl.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+    }
+
+    tick();
+    setInterval(tick, 1000);
+});
+</script>
+@endpush
 </x-app-layout>

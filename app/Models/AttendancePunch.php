@@ -31,10 +31,12 @@ class AttendancePunch extends Model
     public function labelForNote(): string
     {
         return match ($this->note) {
-            'lunch'     => 'Lunch',
-            'tea_break' => 'Tea Break',
-            'personal'  => 'Personal',
-            default     => 'Break',
+            'client_visit' => 'Client Visit',
+            'urgent'       => 'Urgent Work',
+            'lunch'        => 'Lunch',
+            'tea_break'    => 'Tea Break',
+            'personal'     => 'Break',
+            default        => $this->note ? ucwords(str_replace('_', ' ', $this->note)) : 'Check Out',
         };
     }
 }

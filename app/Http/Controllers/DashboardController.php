@@ -23,7 +23,7 @@ class DashboardController extends Controller
 
         $attendance  = Attendance::where('user_id', $user->id)->where('date', $today)->first();
         $todayPunches = $attendance
-            ? $attendance->punches()->orderBy('punched_at')->get()
+            ? $attendance->punches()->get()
             : collect();
         $lastPunch    = $todayPunches->last();
         $currentlyIn  = $lastPunch && $lastPunch->type === 'in';
