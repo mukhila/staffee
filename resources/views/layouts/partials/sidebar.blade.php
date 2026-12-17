@@ -2,6 +2,12 @@
 @php
   $u = Auth::user();
   $c = $navCounts ?? [];
+  $canAdminPanel = $u && ($u->isAdmin() || $u->role === 'pm');
+  $canAdminStaffGroup = $canAdminPanel && ($u->isAdmin() || $u->hasPermission('view-staff'));
+  $canAdminAttLeaveGroup = $canAdminPanel && ($u->isAdmin() || $u->hasAnyPermission(['view-attendance', 'manage-attendance', 'approve-leave']));
+  $canAdminProjectsGroup = $canAdminPanel && ($u->isAdmin() || $u->hasAnyPermission(['view-projects', 'view-tasks']));
+  $canAdminMonitoringGroup = $canAdminPanel && ($u->isAdmin() || $u->hasAnyPermission(['view-monitoring', 'view-reports']));
+  $canAnyAdminSection = $u && ($u->isAdmin() || $canAdminStaffGroup || $canAdminAttLeaveGroup || $canAdminProjectsGroup || $canAdminMonitoringGroup);
 @endphp
 <aside class="app-menubar" id="appMenubar">
   <div class="app-navbar-brand">
@@ -131,7 +137,7 @@
           </li>
           <li><a class="st-nav-link" href="{{ route('people.directory') }}"><span class="st-nav-label">People Directory</span></a></li>
           <li><a class="st-nav-link" href="{{ route('people.org-chart') }}"><span class="st-nav-label">Org Chart</span></a></li>
-          @if($canScheduledReports ?? false)
+          @if(!empty($canScheduledReports))
           <li><a class="st-nav-link" href="{{ route('reports.scheduled.index') }}"><span class="st-nav-label">Reports by Email</span></a></li>
           @endif
           <li><a class="st-nav-link" href="{{ route('jobs.index') }}"><span class="st-nav-label">Careers Board</span></a></li>
@@ -139,11 +145,11 @@
       </div>
     </div>
 
-    {{-- ── ADMINISTRATION (ROLE-GATED) ──────────────────────────────────────── --}}
-    @if($u->isAdmin() || $u->hasAnyPermission(['view-staff', 'view-attendance', 'approve-leave', 'manage-attendance', 'view-projects', 'view-tasks', 'view-reports', 'view-monitoring', 'view-screenshots', 'manage-monitoring']))
+    {{-- ── ADMINISTRATION (ROLE & PERMISSION GATED) ───────────────────────────── --}}
+    @if($canAnyAdminSection)
     <div class="st-nav-section-label">Administration</div>
 
-    @if($u->hasPermission('view-staff') || $u->hasPermission('bulk-import-staff') || $u->isAdmin())
+    @if($canAdminStaffGroup)
     <div class="st-nav-group" data-group-id="admin-staff" data-default-open="false">
       <button type="button" class="st-nav-group-btn" data-bs-toggle="collapse" data-bs-target="#navAdminStaff" aria-expanded="false" aria-controls="navAdminStaff">
         <span class="st-nav-icon"><i class="fi fi-rr-users"></i></span>
@@ -155,10 +161,8 @@
           @if($u->hasPermission('view-staff'))
           <li><a class="st-nav-link" href="{{ route('admin.staff.index') }}"><span class="st-nav-label">Staff Directory</span></a></li>
           @endif
-          @if($u->hasPermission('bulk-import-staff'))
-          <li><a class="st-nav-link" href="{{ route('admin.staff.import') }}"><span class="st-nav-label">Bulk Import</span></a></li>
-          @endif
           @if($u->isAdmin())
+          <li><a class="st-nav-link" href="{{ route('admin.staff.import') }}"><span class="st-nav-label">Bulk Import</span></a></li>
           <li><a class="st-nav-link" href="{{ route('admin.departments.index') }}"><span class="st-nav-label">Departments</span></a></li>
           <li><a class="st-nav-link" href="{{ route('admin.roles.index') }}"><span class="st-nav-label">Roles</span></a></li>
           <li><a class="st-nav-link" href="{{ route('admin.roles.matrix') }}"><span class="st-nav-label">Permission Matrix</span></a></li>
@@ -168,7 +172,7 @@
     </div>
     @endif
 
-    @if($u->hasAnyPermission(['view-attendance', 'manage-attendance', 'approve-leave']) || $u->isAdmin())
+    @if($canAdminAttLeaveGroup)
     @php
       $attLeaveBadge = ($c['pending_leaves'] ?? 0) + ($c['pending_regularizations'] ?? 0) + ($c['pending_comp_off'] ?? 0) + ($c['pending_exceptions'] ?? 0);
     @endphp
@@ -260,7 +264,7 @@
     </div>
     @endif
 
-    @if($u->hasAnyPermission(['view-projects', 'view-tasks']) || $u->isAdmin())
+    @if($canAdminProjectsGroup)
     <div class="st-nav-group" data-group-id="admin-projects" data-default-open="false">
       <button type="button" class="st-nav-group-btn" data-bs-toggle="collapse" data-bs-target="#navAdminProjects" aria-expanded="false" aria-controls="navAdminProjects">
         <span class="st-nav-icon"><i class="fi fi-rr-briefcase"></i></span>
@@ -343,7 +347,7 @@
     </div>
     @endif
 
-    @if($u->hasAnyPermission(['view-monitoring', 'view-screenshots', 'manage-monitoring', 'view-reports']))
+    @if($canAdminMonitoringGroup)
     <div class="st-nav-group" data-group-id="admin-monitoring" data-default-open="false">
       <button type="button" class="st-nav-group-btn" data-bs-toggle="collapse" data-bs-target="#navAdminMonitoring" aria-expanded="false" aria-controls="navAdminMonitoring">
         <span class="st-nav-icon"><i class="fi fi-rr-chart-histogram"></i></span>
@@ -358,10 +362,8 @@
           @if($u->hasPermission('view-monitoring'))
           <li><a class="st-nav-link" href="{{ route('admin.monitoring.index') }}"><span class="st-nav-label">Live Status</span></a></li>
           @endif
-          @if($u->hasPermission('manage-monitoring'))
-          <li><a class="st-nav-link" href="{{ route('admin.monitoring.settings.index') }}"><span class="st-nav-label">Settings &amp; Tokens</span></a></li>
-          @endif
           @if($u->isAdmin())
+          <li><a class="st-nav-link" href="{{ route('admin.monitoring.settings.index') }}"><span class="st-nav-label">Settings &amp; Tokens</span></a></li>
           <li><a class="st-nav-link" href="{{ route('admin.monitoring.app-rules.index') }}"><span class="st-nav-label">Productivity Rules</span></a></li>
           @endif
           @if($u->hasPermission('view-reports'))

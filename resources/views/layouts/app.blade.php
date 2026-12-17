@@ -140,10 +140,11 @@
       $cmdExtras[] = ['label' => 'Generate Monthly DM Invoices', 'href' => route('admin.invoices.monthly'), 'category' => 'Quick Actions', 'icon' => 'fi fi-rr-calendar-clock'];
       $cmdExtras[] = ['label' => 'Add Domain / Server Renewal', 'href' => route('admin.renewals.create'), 'category' => 'Quick Actions', 'icon' => 'fi fi-rr-globe'];
     }
-    if (Auth::user()?->hasPermission('create-project')) {
+    $canAdminPanel = Auth::user()?->isAdmin() || Auth::user()?->role === 'pm';
+    if ($canAdminPanel && Auth::user()?->hasPermission('create-project')) {
       $cmdExtras[] = ['label' => 'New Project', 'href' => route('admin.projects.create'), 'category' => 'Quick Actions', 'icon' => 'fi fi-rr-briefcase'];
     }
-    if (Auth::user()?->hasPermission('create-task')) {
+    if ($canAdminPanel && Auth::user()?->hasPermission('create-task')) {
       $cmdExtras[] = ['label' => 'New Task', 'href' => route('admin.tasks.create'), 'category' => 'Quick Actions', 'icon' => 'fi fi-rr-list-check'];
     }
   @endphp

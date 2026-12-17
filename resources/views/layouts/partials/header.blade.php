@@ -60,17 +60,18 @@
                   <i class="fi fi-rr-receipt text-success"></i> New Expense Claim
                 </a>
               </li>
-              @if(Auth::user()->isAdmin() || Auth::user()->hasAnyPermission(['create-project', 'create-task']))
+              @php $canAdminPanel = Auth::user()->isAdmin() || Auth::user()->role === 'pm'; @endphp
+              @if(Auth::user()->isAdmin() || ($canAdminPanel && Auth::user()->hasAnyPermission(['create-project', 'create-task'])))
               <li><div class="dropdown-divider"></div></li>
               <li class="dropdown-header small text-uppercase fw-bold">Management</li>
-              @if(Auth::user()->hasPermission('create-task'))
+              @if($canAdminPanel && Auth::user()->hasPermission('create-task'))
               <li>
                 <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('admin.tasks.create') }}">
                   <i class="fi fi-rr-list-check text-primary"></i> Create Task
                 </a>
               </li>
               @endif
-              @if(Auth::user()->hasPermission('create-project'))
+              @if($canAdminPanel && Auth::user()->hasPermission('create-project'))
               <li>
                 <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('admin.projects.create') }}">
                   <i class="fi fi-rr-briefcase text-info"></i> Create Project

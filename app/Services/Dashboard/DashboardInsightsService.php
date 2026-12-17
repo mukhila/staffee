@@ -40,12 +40,14 @@ class DashboardInsightsService
             }
         };
 
-        if ($user->hasPermission('approve-leave')) {
+        $canAdminPanel = $user->isAdmin() || $user->role === 'pm';
+
+        if ($canAdminPanel && $user->hasPermission('approve-leave')) {
             $add('Leave requests', $this->leaveApprovals->getPendingForApprover($user)->count(), route('admin.leaves.approvals'), 'fi-rr-calendar-exclamation');
             $add('Comp-off claims', CompOffCredit::pending()->where('user_id', '!=', $user->id)->count(), route('admin.leaves.comp-off.index'), 'fi-rr-calendar-plus');
         }
 
-        if ($user->hasPermission('manage-attendance')) {
+        if ($canAdminPanel && $user->hasPermission('manage-attendance')) {
             $add('Attendance corrections', AttendanceRegularization::pending()->where('user_id', '!=', $user->id)->count(), route('admin.attendances.regularizations.index'), 'fi-rr-time-check');
         }
 
